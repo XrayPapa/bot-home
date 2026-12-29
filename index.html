@@ -6,8 +6,11 @@
   <meta name="theme-color" content="#050711">
   <meta name="description" content="XrayPapaGame 社区主页与联系方式。">
   <title>XrayPapaGame</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -21,76 +24,142 @@
         class="emblem-stage"
         id="emblemStage"
         type="button"
-        aria-label="PAT 永恒者徽章，点击查看 XrayPapa"
+        aria-label="PAT 永恒者徽章，点击查看背面的 Patron 落款"
         aria-pressed="false"
       >
         <span class="emblem-halo" aria-hidden="true"></span>
+        <canvas id="particleHalo" class="particle-halo" aria-hidden="true"></canvas>
+
         <svg class="ring-system" viewBox="0 0 520 520" aria-hidden="true">
           <defs>
             <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f8f5ff"/>
-              <stop offset=".34" stop-color="#8b6cff"/>
-              <stop offset=".68" stop-color="#4d9dff"/>
-              <stop offset="1" stop-color="#c8bdff"/>
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".28" stop-color="#b8a8ff"/>
+              <stop offset=".52" stop-color="#536bc7"/>
+              <stop offset=".76" stop-color="#66ccff"/>
+              <stop offset="1" stop-color="#eeeaff"/>
             </linearGradient>
+            <radialGradient id="ringAura">
+              <stop offset=".58" stop-color="#6f5cff" stop-opacity="0"/>
+              <stop offset=".78" stop-color="#725dff" stop-opacity=".12"/>
+              <stop offset="1" stop-color="#4dc5ff" stop-opacity="0"/>
+            </radialGradient>
           </defs>
+          <circle cx="260" cy="260" r="248" fill="url(#ringAura)"/>
+          <g class="ring-ticks">
+            <circle cx="260" cy="260" r="230" fill="none" stroke="rgba(210,220,255,.38)" stroke-width="10" stroke-dasharray="1 14" opacity=".48"/>
+          </g>
           <g class="ring-cw">
-            <circle cx="260" cy="260" r="218" fill="none" stroke="url(#ringGradient)" stroke-width="1.8" stroke-dasharray="3 15" opacity=".74"/>
-            <circle cx="260" cy="260" r="196" fill="none" stroke="rgba(202,211,255,.2)" stroke-width="1"/>
-            <circle cx="260" cy="42" r="3.6" fill="#f8f5ff"/>
-            <circle cx="460" cy="338" r="2.8" fill="#68ddff"/>
+            <circle cx="260" cy="260" r="214" fill="none" stroke="url(#ringGradient)" stroke-width="1.8" stroke-dasharray="3 13 42 13" opacity=".78"/>
+            <circle cx="260" cy="260" r="196" fill="none" stroke="rgba(202,211,255,.19)" stroke-width="1"/>
+            <circle cx="260" cy="46" r="4" fill="#fff"/>
+            <circle cx="454" cy="342" r="2.8" fill="#77ddff"/>
           </g>
           <g class="ring-ccw">
-            <circle cx="260" cy="260" r="174" fill="none" stroke="url(#ringGradient)" stroke-width="1.2" stroke-dasharray="44 16 8 16" opacity=".52"/>
-            <path d="M260 68 L267 89 L260 85 L253 89 Z" fill="#bdb0ff"/>
-            <path d="M452 260 L431 267 L435 260 L431 253 Z" fill="#6dcfff"/>
+            <circle cx="260" cy="260" r="174" fill="none" stroke="url(#ringGradient)" stroke-width="1.2" stroke-dasharray="58 18 7 18" opacity=".52"/>
+            <path d="M260 68 L267 89 L260 85 L253 89 Z" fill="#d3caff"/>
+            <path d="M452 260 L431 267 L435 260 L431 253 Z" fill="#79d7ff"/>
           </g>
         </svg>
 
         <span class="emblem-flipper" id="emblemFlipper">
           <span class="badge-face badge-front">
-            <svg class="pat-core" viewBox="0 0 520 520" role="img" aria-label="PAT 永恒者星徽">
+            <svg class="pat-core" viewBox="0 0 520 520" role="img" aria-label="PAT 永恒者徽章：银色底板、黑色金属覆板与镂空五角星">
               <defs>
-                <linearGradient id="starGradient" x1=".1" y1=".05" x2=".9" y2=".95">
+                <radialGradient id="silverBase" cx="36%" cy="28%" r="78%">
                   <stop offset="0" stop-color="#fff"/>
-                  <stop offset=".3" stop-color="#e1dcff"/>
-                  <stop offset=".66" stop-color="#8b6cff"/>
-                  <stop offset="1" stop-color="#4194ff"/>
-                </linearGradient>
-                <linearGradient id="rimGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#fff"/>
-                  <stop offset=".38" stop-color="#9b7cff"/>
-                  <stop offset=".72" stop-color="#4d9dff"/>
-                  <stop offset="1" stop-color="#d3c9ff"/>
-                </linearGradient>
-                <radialGradient id="coreSurface">
-                  <stop offset="0" stop-color="#24264f" stop-opacity=".96"/>
-                  <stop offset=".64" stop-color="#111531" stop-opacity=".98"/>
-                  <stop offset="1" stop-color="#090c20"/>
+                  <stop offset=".12" stop-color="#edf0f4"/>
+                  <stop offset=".33" stop-color="#aeb5c0"/>
+                  <stop offset=".54" stop-color="#eef1f5"/>
+                  <stop offset=".76" stop-color="#7d8591"/>
+                  <stop offset="1" stop-color="#c8cdd5"/>
                 </radialGradient>
+                <linearGradient id="silverRim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fff"/>
+                  <stop offset=".24" stop-color="#aeb5c1"/>
+                  <stop offset=".5" stop-color="#f7f8fa"/>
+                  <stop offset=".76" stop-color="#737b87"/>
+                  <stop offset="1" stop-color="#d8dce2"/>
+                </linearGradient>
+                <linearGradient id="blackMetal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#050608"/>
+                  <stop offset=".22" stop-color="#181b21"/>
+                  <stop offset=".42" stop-color="#050609"/>
+                  <stop offset=".64" stop-color="#30343d"/>
+                  <stop offset=".82" stop-color="#0b0d11"/>
+                  <stop offset="1" stop-color="#020304"/>
+                </linearGradient>
+                <linearGradient id="blackEdge" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(255,255,255,.45)"/>
+                  <stop offset=".14" stop-color="rgba(255,255,255,0)"/>
+                  <stop offset=".82" stop-color="rgba(0,0,0,.35)"/>
+                  <stop offset="1" stop-color="rgba(255,255,255,.11)"/>
+                </linearGradient>
+                <linearGradient id="pressedStar" x1=".1" y1="0" x2=".9" y2="1">
+                  <stop offset="0" stop-color="#fff"/>
+                  <stop offset=".3" stop-color="#eef1f5"/>
+                  <stop offset=".58" stop-color="#a8afba"/>
+                  <stop offset=".82" stop-color="#f5f6f8"/>
+                  <stop offset="1" stop-color="#8c949f"/>
+                </linearGradient>
+                <pattern id="brushed" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(19)">
+                  <path d="M0 1H9 M0 4.5H9 M0 8H9" stroke="rgba(255,255,255,.075)" stroke-width=".55" fill="none"/>
+                  <path d="M0 2.7H9 M0 6.3H9" stroke="rgba(0,0,0,.24)" stroke-width=".45" fill="none"/>
+                </pattern>
+                <mask id="starCutout" maskUnits="userSpaceOnUse" x="0" y="0" width="520" height="520">
+                  <rect width="520" height="520" fill="#000"/>
+                  <circle cx="260" cy="260" r="116" fill="#fff"/>
+                  <path d="M260 164 L283.5 227.6 L351.3 230.3 L298 272.4 L316.4 337.7 L260 300 L203.6 337.7 L222 272.4 L168.7 230.3 L236.5 227.6 Z" fill="#000"/>
+                </mask>
+                <filter id="coinShadow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#02030b" flood-opacity=".68"/>
+                  <feDropShadow dx="0" dy="0" stdDeviation="16" flood-color="#6758ff" flood-opacity=".28"/>
+                </filter>
               </defs>
-              <circle cx="260" cy="260" r="148" fill="rgba(91,82,214,.12)"/>
-              <circle cx="260" cy="260" r="138" fill="url(#coreSurface)" stroke="url(#rimGradient)" stroke-width="4"/>
-              <circle cx="260" cy="260" r="126" fill="none" stroke="rgba(232,228,255,.16)" stroke-width="1"/>
-              <polygon
-                points="260,124 290,214 386,214 308,270 338,364 260,308 182,364 212,270 134,214 230,214"
-                fill="url(#starGradient)"
-                stroke="#f8f5ff"
-                stroke-width="2.4"
-                stroke-linejoin="round"/>
-              <path d="M260 153 L278 211 L334 211 L288 244 L305 301 L260 268 L215 301 L232 244 L186 211 L242 211 Z" fill="rgba(255,255,255,.2)"/>
+
+              <g filter="url(#coinShadow)">
+                <circle cx="260" cy="260" r="145" fill="rgba(3,4,10,.72)"/>
+                <circle cx="260" cy="260" r="141" fill="url(#silverBase)" stroke="url(#silverRim)" stroke-width="4"/>
+                <circle cx="260" cy="260" r="132" fill="none" stroke="rgba(30,34,43,.55)" stroke-width="3"/>
+                <circle cx="260" cy="260" r="126" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.2"/>
+
+                <g mask="url(#starCutout)">
+                  <circle cx="260" cy="260" r="116" fill="url(#blackMetal)"/>
+                  <circle cx="260" cy="260" r="116" fill="url(#brushed)"/>
+                  <circle cx="260" cy="260" r="115" fill="url(#blackEdge)"/>
+                </g>
+
+                <circle cx="260" cy="260" r="116" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.4"/>
+                <path
+                  d="M260 164 L283.5 227.6 L351.3 230.3 L298 272.4 L316.4 337.7 L260 300 L203.6 337.7 L222 272.4 L168.7 230.3 L236.5 227.6 Z"
+                  fill="url(#pressedStar)"
+                  fill-opacity=".36"
+                  stroke="#050608"
+                  stroke-width="3.2"
+                  stroke-linejoin="round"/>
+                <path
+                  d="M260 173 L280.2 226.7 L337.2 229 L292.6 263.7 L307.7 318.2 L260 286.2 L212.3 318.2 L227.4 263.7 L182.8 229 L239.8 226.7 Z"
+                  fill="none"
+                  stroke="rgba(255,255,255,.68)"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                  opacity=".65"/>
+              </g>
             </svg>
           </span>
+
           <span class="badge-face badge-back" aria-hidden="true">
-            <span>XrayPapaGame 创始人</span>
-            <strong>XrayPapa</strong>
-            <i></i>
-            <small>游戏制作与社区维护</small>
+            <span class="patron-brand">Patron &lt;PAT&gt;</span>
+            <strong class="patron-title">永恒者</strong>
+            <span class="patron-rule"></span>
+            <span class="patron-signature">XrayPapa</span>
           </span>
         </span>
       </button>
 
-      <h1 id="brandTitle">XrayPapaGame</h1>
+      <h1 class="brand-title" id="brandTitle" aria-label="XrayPapaGame">
+        <span class="title-letter" style="--i:0">X</span><span class="title-letter" style="--i:1">r</span><span class="title-letter" style="--i:2">a</span><span class="title-letter" style="--i:3">y</span><span class="title-letter" style="--i:4">P</span><span class="title-letter" style="--i:5">a</span><span class="title-letter" style="--i:6">p</span><span class="title-letter" style="--i:7">a</span><span class="title-letter" style="--i:8">G</span><span class="title-letter" style="--i:9">a</span><span class="title-letter" style="--i:10">m</span><span class="title-letter" style="--i:11">e</span>
+      </h1>
 
       <nav class="contact-links" aria-label="XrayPapa 联系方式">
         <a
@@ -118,7 +187,14 @@
           rel="noopener noreferrer"
           data-contact="telegram"
         >
-          <span class="contact-icon bot-icon" aria-hidden="true">@</span>
+          <span class="contact-icon bot-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="4.2" y="7.2" width="15.6" height="11.8" rx="4"/>
+              <path d="M12 3.2V7.2"/>
+              <circle cx="12" cy="2.5" r="1.1"/>
+              <path d="M8.5 12.2h.01M15.5 12.2h.01M8.3 15.5c2.2 1.35 5.2 1.35 7.4 0"/>
+            </svg>
+          </span>
           <span class="contact-copy">
             <strong>Telegram Bot</strong>
             <small>@XrayPapaGame_bot</small>
@@ -168,19 +244,35 @@
     </section>
 
     <section class="pat-section" aria-labelledby="patTitle">
-      <div class="pat-mark" aria-hidden="true">✪</div>
+      <div class="pat-mark" aria-hidden="true">
+        <i></i>
+        <span>✪</span>
+      </div>
       <div class="pat-copy">
-        <h2 id="patTitle">永恒者 PAT</h2>
-        <p>永恒者（PAT）是 XrayPapaGame 为曾经主动支持平台建设与社区发展的玩家设立的长期荣誉身份。获得 PAT 的玩家会在 Bot 资料与群组昵称中显示专属标识 ✪。系统身份代码为 PAT，不代表游戏等级，也不会改变游戏胜负。</p>
+        <span class="pat-eyebrow">XrayPapaGame · 永恒者荣誉</span>
+        <h2 id="patTitle">Patron &lt;PAT&gt;</h2>
+        <p>永恒者是 XrayPapaGame 为曾经主动支持平台建设与社区发展的玩家设立的长期荣誉身份。获得 PAT 后，玩家在 Bot 资料与群组昵称中会显示专属标识 ✪。</p>
+        <div class="pat-facts">
+          <span>身份代码 · PAT</span>
+          <span>专属标识 · ✪</span>
+          <span>不影响游戏等级与胜负</span>
+        </div>
       </div>
     </section>
 
     <footer class="author">
-      <span>作者</span>
-      <strong>XrayPapa</strong>
+      <span class="author-label">作者</span>
+      <a
+        class="author-signature"
+        href="https://t.me/XrayPapaGame"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-contact="author"
+        aria-label="通过 Telegram 联系 XrayPapa"
+      >XrayPapa</a>
     </footer>
   </main>
 
-  <script src="main.js?v=4"></script>
+  <script src="main.js?v=5"></script>
 </body>
 </html>
