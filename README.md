@@ -1,11 +1,11 @@
 # XrayPapaGame · Main Mini App
 
-蓝紫色品牌展示页，用作 `@XrayPapaGame_bot` 的 Main Mini App。
+蓝紫色移动端品牌主页，用作 `@XrayPapaGame_bot` 的 Main Mini App。页面按照手机竖屏设计，桌面端也保持同一套单列视图，最大宽度 520px。
 
 ## 文件
 
 - `index.html`：单页品牌叙事与 PAT 矢量徽章
-- `styles.css`：蓝紫星环、通透玻璃层次、响应式布局与状态样式
+- `styles.css`：手机优先单列布局、蓝紫星环、通透玻璃层次与状态样式
 - `main.js`：手动徽章翻转、游戏与功能轨道、全屏安全区与返回 Bot
 
 ## 页面内容
