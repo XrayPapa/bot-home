@@ -90,7 +90,7 @@ button {
   padding:
     max(14px, var(--app-safe-top), env(safe-area-inset-top, 0px))
     max(16px, var(--app-safe-right), env(safe-area-inset-right, 0px))
-    max(28px, var(--app-safe-bottom), env(safe-area-inset-bottom, 0px))
+    max(12px, var(--app-safe-bottom), env(safe-area-inset-bottom, 0px))
     max(16px, var(--app-safe-left), env(safe-area-inset-left, 0px));
 }
 
@@ -561,11 +561,11 @@ button {
 
 .pat-section {
   position: relative;
-  margin-top: 28px;
-  padding: 19px 18px 18px;
+  margin-top: 20px;
+  padding: 14px 16px 13px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 22px;
   background:
     radial-gradient(circle at 6% 4%, rgba(139, 116, 255, .2), transparent 34%),
     radial-gradient(circle at 97% 100%, rgba(62, 151, 255, .12), transparent 40%),
@@ -645,7 +645,7 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 13px;
+  padding-bottom: 9px;
   border-bottom: 1px solid rgba(190, 204, 255, .1);
 }
 
@@ -669,24 +669,24 @@ button {
 }
 
 .pat-system-code {
-  padding: 4px 8px;
+  padding: 3px 7px;
   border: 1px solid rgba(183, 170, 255, .25);
   border-radius: 999px;
   background: rgba(124, 103, 255, .1);
   color: #c8bfff;
-  font: 760 10px/1 var(--font-display);
+  font: 760 9px/1 var(--font-display);
   letter-spacing: .13em;
   box-shadow: inset 0 1px rgba(255, 255, 255, .07);
 }
 
 .pat-copy {
-  margin-top: 15px;
+  margin-top: 9px;
 }
 
 .pat-copy h2 {
   margin: 0;
   color: #f8f7ff;
-  font: 750 24px/1.18 var(--font-display);
+  font: 750 21px/1.16 var(--font-display);
   letter-spacing: -.035em;
 }
 
@@ -694,73 +694,59 @@ button {
   display: inline-block;
   margin-left: 7px;
   color: #a99cff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: .01em;
-  vertical-align: 2px;
+  vertical-align: 1px;
 }
 
 .pat-copy p {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   color: #afb7d4;
-  font-size: 12px;
-  line-height: 1.76;
+  font-size: 11px;
+  line-height: 1.62;
 }
 
 .pat-identity {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 15px 0 0;
-  padding-top: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-top: 10px;
   border-top: 1px solid rgba(190, 204, 255, .095);
 }
 
 .pat-identity > div {
   min-width: 0;
-  padding: 10px 11px;
+  padding: 7px 8px;
   border: 1px solid rgba(190, 204, 255, .1);
-  border-radius: 13px;
+  border-radius: 11px;
   background: rgba(7, 10, 25, .32);
   box-shadow: inset 0 1px rgba(255, 255, 255, .035);
 }
 
-.pat-identity-wide {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .pat-identity dt {
   color: #858faf;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 650;
   letter-spacing: .03em;
 }
 
 .pat-identity dd {
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   color: #e8e6fa;
-  font: 720 14px/1.2 var(--font-display);
-}
-
-.pat-identity-wide dd {
-  margin-top: 0;
-  color: #f0edff;
-  font-size: 12px;
+  font: 720 13px/1.2 var(--font-display);
   white-space: nowrap;
 }
 
-.pat-identity-wide dd span {
+.pat-identity dd span {
   color: #c7baff;
   text-shadow: 0 0 10px rgba(139, 112, 255, .72);
 }
 
 .pat-symbol {
   color: #d9d0ff !important;
-  font-size: 17px !important;
+  font-size: 16px !important;
   text-shadow: 0 0 12px rgba(139, 112, 255, .78);
 }
 
@@ -771,8 +757,8 @@ button {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 29px;
-  padding-top: 20px;
+  margin-top: 12px;
+  padding-top: 11px;
   border-top: 1px solid rgba(190, 204, 255, .09);
 }
 
@@ -913,7 +899,7 @@ button {
   }
 
   .pat-section {
-    padding-inline: 14px;
+    padding-inline: 12px;
   }
 }
 
