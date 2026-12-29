@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05060d">
+  <meta name="description" content="XrayPapaGame - Telegram Interactive Community">
+  <title>XrayPapaGame</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="ambient" aria-hidden="true">
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="aurora aurora-c"></div>
+    <div class="star-veil"></div>
+    <div class="noise"></div>
+  </div>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="brandTitle">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="emblem-stage" id="emblemStage" aria-hidden="true">
+        <div class="emblem-aura"></div>
+        <div class="emblem-rotor">
+          <svg class="pat-emblem" viewBox="0 0 520 520" role="img" aria-label="PAT 永恒者星徽">
+            <defs>
+              <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f7f3ff"/>
+                <stop offset=".32" stop-color="#8b5cf6"/>
+                <stop offset=".66" stop-color="#4f8cff"/>
+                <stop offset="1" stop-color="#c4b5fd"/>
+              </linearGradient>
+              <linearGradient id="starGradient" x1=".12" y1=".05" x2=".88" y2=".95">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset=".28" stop-color="#ded7ff"/>
+                <stop offset=".62" stop-color="#8b5cf6"/>
+                <stop offset="1" stop-color="#3f7cff"/>
+              </linearGradient>
+              <radialGradient id="coreGlow">
+                <stop offset="0" stop-color="#fff" stop-opacity=".96"/>
+                <stop offset=".28" stop-color="#a78bfa" stop-opacity=".6"/>
+                <stop offset="1" stop-color="#4f46e5" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="12" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <circle cx="260" cy="260" r="222" fill="url(#coreGlow)" opacity=".5"/>
+
+            <g class="ring-idle ring-cw">
+              <circle cx="260" cy="260" r="212" fill="none" stroke="url(#ringGradient)" stroke-width="2.5" stroke-dasharray="9 17" opacity=".82"/>
+              <circle cx="260" cy="260" r="196" fill="none" stroke="rgba(196,181,253,.28)" stroke-width="1"/>
+              <circle cx="260" cy="48" r="5" fill="#f5f1ff" filter="url(#softGlow)"/>
+              <circle cx="454" cy="334" r="3.5" fill="#7dd3fc"/>
+              <circle cx="94" cy="370" r="4" fill="#a78bfa"/>
+            </g>
+
+            <g class="ring-idle ring-ccw">
+              <circle cx="260" cy="260" r="171" fill="none" stroke="url(#ringGradient)" stroke-width="1.5" stroke-dasharray="3 12" opacity=".7"/>
+              <path d="M260 60 L270 89 L260 83 L250 89 Z" fill="#b8a7ff"/>
+              <path d="M460 260 L431 270 L437 260 L431 250 Z" fill="#7dd3fc"/>
+              <path d="M260 460 L250 431 L260 437 L270 431 Z" fill="#a78bfa"/>
+              <path d="M60 260 L89 250 L83 260 L89 270 Z" fill="#b8a7ff"/>
+            </g>
+
+            <g class="star-core">
+              <circle cx="260" cy="260" r="142" fill="rgba(78,62,170,.12)" stroke="url(#ringGradient)" stroke-width="5"/>
+              <circle cx="260" cy="260" r="130" fill="rgba(10,12,28,.62)" stroke="rgba(226,218,255,.55)" stroke-width="1.4"/>
+              <polygon
+                points="260,118 291,213 391,213 310,272 341,368 260,309 179,368 210,272 129,213 229,213"
+                fill="url(#starGradient)"
+                stroke="#f7f3ff"
+                stroke-width="3"
+                stroke-linejoin="round"
+                filter="url(#softGlow)"/>
+              <path d="M260 151 L278 210 L337 210 L289 245 L307 304 L260 269 L213 304 L231 245 L183 210 L242 210 Z" fill="rgba(255,255,255,.22)"/>
+            </g>
+          </svg>
+        </div>
+        <div class="emblem-flash"></div>
+        <div class="shock-ring shock-a"></div>
+        <div class="shock-ring shock-b"></div>
+        <span class="orbit-spark spark-a">✦</span>
+        <span class="orbit-spark spark-b">✧</span>
+        <span class="orbit-spark spark-c">✦</span>
+        <span class="orbit-spark spark-d">✧</span>
+      </div>
+
+      <p class="hero-kicker">ETERNAL SIGNAL · PAT</p>
+      <h1 id="brandTitle">XrayPapaGame</h1>
+      <p class="hero-subtitle">Telegram Interactive Community</p>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>向下探索</span>
+        <i></i>
+      </div>
+    </section>
+
+    <section class="section intro-section reveal">
+      <p class="section-index">01 / THE WORLD</p>
+      <h2>一个在 Telegram 中生长的互动世界</h2>
+      <div class="intro-copy">
+        <p>XrayPapaGame 是一个建立在 Telegram 上的互动游戏与成员社区。</p>
+        <p>我们用 XPID 记录每一位成员，让游戏、等级成长、活动与交流都留下属于自己的轨迹。</p>
+        <p>从赏金公会、羞耻法庭到寻呼电台和高潮彩票，每款游戏都拥有独立规则与身份系统，又共同属于同一个 XrayPapaGame 世界。</p>
+        <p>感谢每一位愿意在这里参与、反馈和陪伴社区成长的成员。</p>
+      </div>
+    </section>
+
+    <section class="section pillars-section reveal">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">02 / FOUNDATION</p>
+          <h2>构成这个世界的三件事</h2>
+        </div>
+      </div>
+      <div class="pillar-grid">
+        <article class="pillar">
+          <span class="pillar-number">01</span>
+          <div class="pillar-icon">XP</div>
+          <h3>XPID 身份</h3>
+          <p>每位成员都拥有独立编号。等级、经历与游戏数据围绕同一个身份持续累积。</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-number">02</span>
+          <div class="pillar-icon">✧</div>
+          <h3>原创游戏</h3>
+          <p>从文字互动、视觉棋盘到音游式节奏反馈，每个玩法都围绕 Telegram 社群重新设计。</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-number">03</span>
+          <div class="pillar-icon">✪</div>
+          <h3>永恒者 PAT</h3>
+          <p>PAT 是社区给予长期支持者的特别感谢。✪ 是身份，也是被认真记住的一份心意。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section universe-section reveal">
+      <p class="section-index">03 / GAME UNIVERSE</p>
+      <h2>同一个宇宙，不同的游戏轨道</h2>
+      <p class="section-lead">每款游戏拥有自己的规则与数据，却都通过同一个 XrayPapaGame Bot 进入。</p>
+
+      <div class="constellation" aria-label="XrayPapaGame 游戏宇宙">
+        <div class="constellation-orbit orbit-one"></div>
+        <div class="constellation-orbit orbit-two"></div>
+        <div class="constellation-core">
+          <span>✪</span>
+          <small>XPG</small>
+        </div>
+        <span class="game-node node-1">赏金公会</span>
+        <span class="game-node node-2">羞耻法庭</span>
+        <span class="game-node node-3">高潮彩票</span>
+        <span class="game-node node-4">囚徒困境</span>
+        <span class="game-node node-5">寻呼电台</span>
+        <span class="game-node node-6">任务接龙</span>
+        <span class="game-node node-7">骰子对战</span>
+        <span class="game-node node-8">自我救赎</span>
+      </div>
+    </section>
+
+    <section class="section eternal-section reveal">
+      <div class="eternal-card">
+        <div class="eternal-mark" aria-hidden="true">✪</div>
+        <p class="section-index">04 / ETERNAL PAT</p>
+        <h2>永恒者，是被认真记住的名字</h2>
+        <p>永恒者不是付费等级，也不是游戏数值。</p>
+        <p>它代表曾经主动支持 XrayPapaGame 成长的人。因此，✪ 只出现在被认真记住的名字旁边。</p>
+        <div class="eternal-line" aria-hidden="true"></div>
+        <blockquote>感谢每一份支持。这里会一直记得。</blockquote>
+      </div>
+    </section>
+
+    <footer class="footer reveal">
+      <div class="footer-mark">✪</div>
+      <h2>XrayPapaGame</h2>
+      <p>Telegram Interactive Community</p>
+      <a class="back-to-bot" id="backToBot" href="https://t.me/XrayPapaGame_bot">
+        <span>返回 @XrayPapaGame_bot</span>
+        <i aria-hidden="true">→</i>
+      </a>
+      <div class="footer-meta">
+        <span>Created by XrayPapa</span>
+        <span>Telegram × @XrayPapaGame_bot</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="main.js?v=1"></script>
+</body>
+</html>
