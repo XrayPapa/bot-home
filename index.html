@@ -4,20 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050711">
-  <meta name="description" content="XrayPapaGame 是建立在 Telegram 上的互动游戏与成员社区，通过 @XrayPapaGame_bot 管理玩家身份、游戏记录和社区功能。">
-  <title>XrayPapaGame · 社区主入口</title>
+  <meta name="description" content="XrayPapaGame 社区主页与联系方式。">
+  <title>XrayPapaGame</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
     <i class="ambient-glow glow-a"></i>
     <i class="ambient-glow glow-b"></i>
-    <i class="ambient-grid"></i>
   </div>
 
   <main class="page">
-    <section class="hero" id="home" aria-labelledby="brandTitle">
+    <section class="hero" aria-labelledby="brandTitle">
       <button
         class="emblem-stage"
         id="emblemStage"
@@ -82,9 +81,8 @@
               <path d="M260 153 L278 211 L334 211 L288 244 L305 301 L260 268 L215 301 L232 244 L186 211 L242 211 Z" fill="rgba(255,255,255,.2)"/>
             </svg>
           </span>
-
           <span class="badge-face badge-back" aria-hidden="true">
-            <span class="name-face-kicker">XrayPapaGame 创始人</span>
+            <span>XrayPapaGame 创始人</span>
             <strong>XrayPapa</strong>
             <i></i>
             <small>游戏制作与社区维护</small>
@@ -92,172 +90,97 @@
         </span>
       </button>
 
-      <div class="hero-copy">
-        <p class="eyebrow">Telegram 互动社区</p>
-        <h1 id="brandTitle">XrayPapaGame</h1>
-        <p class="hero-summary">玩家身份、原创玩法与群组互动，都在这里。</p>
-        <div class="hero-actions">
-          <a class="action-primary" href="#universe">进入游戏与功能</a>
-          <a href="#community">了解社区</a>
+      <h1 id="brandTitle">XrayPapaGame</h1>
+
+      <nav class="contact-links" aria-label="XrayPapa 联系方式">
+        <a
+          class="contact-tag"
+          href="https://t.me/XrayPapa"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-contact="telegram"
+        >
+          <span class="contact-icon telegram-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M21.9 3.6 18.7 19c-.1.6-.6.8-1.2.5l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 8.9-8c.4-.3-.1-.5-.6-.2L7 12.1l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 2.4c.9-.3 1.6.2 1.4 1.2Z"/>
+            </svg>
+          </span>
+          <span class="contact-copy">
+            <strong>Telegram 频道</strong>
+            <small>@XrayPapa</small>
+          </span>
+        </a>
+
+        <a
+          class="contact-tag"
+          href="https://t.me/XrayPapaGame_bot"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-contact="telegram"
+        >
+          <span class="contact-icon bot-icon" aria-hidden="true">@</span>
+          <span class="contact-copy">
+            <strong>Telegram Bot</strong>
+            <small>@XrayPapaGame_bot</small>
+          </span>
+        </a>
+
+        <a
+          class="contact-tag"
+          href="https://x.com/XrayPapaGame"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-contact="x"
+        >
+          <span class="contact-icon x-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
+            </svg>
+          </span>
+          <span class="contact-copy">
+            <strong>X 账号</strong>
+            <small>@XrayPapaGame</small>
+          </span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="games-section" aria-label="当前游戏">
+      <div class="game-marquee">
+        <div class="game-track" id="gameTrack">
+          <div class="game-set">
+            <span>赏金公会</span>
+            <span>牛牛的自我救赎</span>
+            <span>高潮彩票</span>
+            <span>羞耻法庭</span>
+            <span>囚徒困境</span>
+            <span>狗姿认证</span>
+            <span>性癖鉴定</span>
+            <span>骚狗树洞</span>
+            <span>速射竞技</span>
+            <span>骰子游戏</span>
+            <span>骰子对战</span>
+            <span>任务接龙</span>
+            <span>骚狗档案</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section community-section reveal" id="community">
-      <div class="section-heading">
-        <span class="eyebrow">社区</span>
-        <h2>一个围绕真实互动建立的 Telegram 社区</h2>
-      </div>
-
-      <div class="community-layout">
-        <div class="community-copy">
-          <p>XrayPapaGame 面向成年男同与 BDSM 兴趣玩家。游戏围绕臣服、羞耻、上锁、任务和公开记录展开。</p>
-          <p><strong>@XrayPapaGame_bot</strong> 统一处理身份、等级、审核与提醒；主群话题负责报名、投票和公开内容。</p>
-        </div>
-
-        <dl class="community-facts">
-          <div>
-            <dt>玩家身份</dt>
-            <dd>XPID 与等级，记录会持续保存在同一账号下。</dd>
-          </div>
-          <div>
-            <dt>群组互动</dt>
-            <dd>报名、合议、投票和成果公开都有各自的专属话题。</dd>
-          </div>
-          <div>
-            <dt>Bot 流程</dt>
-            <dd>菜单、验证码、审核转发、定时提醒和工单都从 Bot 发起。</dd>
-          </div>
-        </dl>
+    <section class="pat-section" aria-labelledby="patTitle">
+      <div class="pat-mark" aria-hidden="true">✪</div>
+      <div class="pat-copy">
+        <h2 id="patTitle">永恒者 PAT</h2>
+        <p>永恒者（PAT）是 XrayPapaGame 为曾经主动支持平台建设与社区发展的玩家设立的长期荣誉身份。获得 PAT 的玩家会在 Bot 资料与群组昵称中显示专属标识 ✪。系统身份代码为 PAT，不代表游戏等级，也不会改变游戏胜负。</p>
       </div>
     </section>
 
-    <section class="section feature-section reveal" id="universe">
-      <div class="section-heading section-heading-row">
-        <div>
-          <span class="eyebrow">游戏与功能</span>
-          <h2>当前可以从 Bot 进入的内容</h2>
-        </div>
-        <p>点任意标签查看具体说明。</p>
-      </div>
-
-      <div class="feature-shell">
-        <div class="feature-viewport">
-          <div class="feature-track" id="featureTrack">
-            <div class="feature-set">
-              <button class="feature-tag" type="button" data-feature="game-list" data-kind="system">
-                <span aria-hidden="true">🎮</span>游戏列表
-              </button>
-              <button class="feature-tag" type="button" data-feature="bounty" data-kind="game">
-                <span aria-hidden="true">🏛️</span>赏金公会
-              </button>
-              <button class="feature-tag" type="button" data-feature="niumiu" data-kind="game">
-                <span aria-hidden="true">🐮</span>牛牛的自我救赎
-              </button>
-              <button class="feature-tag" type="button" data-feature="court" data-kind="game">
-                <span aria-hidden="true">⚖️</span>羞耻法庭
-              </button>
-              <button class="feature-tag" type="button" data-feature="prison" data-kind="game">
-                <span aria-hidden="true">🔒</span>囚徒困境
-              </button>
-              <button class="feature-tag" type="button" data-feature="puppy" data-kind="game">
-                <span aria-hidden="true">🎴</span>狗姿认证
-              </button>
-              <button class="feature-tag" type="button" data-feature="jbti" data-kind="game">
-                <span aria-hidden="true">🧬</span>性癖鉴定
-              </button>
-              <button class="feature-tag" type="button" data-feature="shudong" data-kind="game">
-                <span aria-hidden="true">🌳</span>骚狗树洞
-              </button>
-              <button class="feature-tag" type="button" data-feature="sush" data-kind="game">
-                <span aria-hidden="true">⚡</span>速射竞技
-              </button>
-              <button class="feature-tag" type="button" data-feature="roll" data-kind="game">
-                <span aria-hidden="true">🎲</span>骰子游戏
-              </button>
-              <button class="feature-tag" type="button" data-feature="rollpvp" data-kind="game">
-                <span aria-hidden="true">⚔️</span>骰子对战
-              </button>
-              <button class="feature-tag" type="button" data-feature="jielong" data-kind="game">
-                <span aria-hidden="true">🔗</span>任务接龙
-              </button>
-              <button class="feature-tag" type="button" data-feature="dang" data-kind="game">
-                <span aria-hidden="true">📁</span>骚狗档案
-              </button>
-              <button class="feature-tag" type="button" data-feature="cp" data-kind="game">
-                <span aria-hidden="true">🎫</span>高潮彩票
-              </button>
-              <button class="feature-tag" type="button" data-feature="pager" data-kind="feature">
-                <span aria-hidden="true">📻</span>寻呼电台
-              </button>
-              <button class="feature-tag" type="button" data-feature="feedback" data-kind="feature">
-                <span aria-hidden="true">📝</span>问题与建议
-              </button>
-              <button class="feature-tag" type="button" data-feature="profile" data-kind="feature">
-                <span aria-hidden="true">🆔</span>个人中心
-              </button>
-              <button class="feature-tag" type="button" data-feature="cert" data-kind="feature">
-                <span aria-hidden="true">🏅</span>等级认证
-              </button>
-              <button class="feature-tag" type="button" data-feature="support" data-kind="feature" data-egg="pat">
-                <span aria-hidden="true">✪</span>支持赏赞
-              </button>
-              <button class="feature-tag" type="button" data-feature="join" data-kind="feature">
-                <span aria-hidden="true">↗</span>加入游戏总群
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <article class="feature-brief" id="featureBrief" aria-live="polite">
-          <div class="feature-brief-icon" id="featureBriefIcon" aria-hidden="true">🎮</div>
-          <div>
-            <span id="featureBriefKind">游戏入口</span>
-            <h3 id="featureBriefTitle">游戏列表</h3>
-            <p id="featureBriefText">从同一个入口查看当前已开放的游戏，并按照等级和状态进入对应玩法。</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section eternal-section reveal" id="pat">
-      <div class="eternal-card">
-        <span class="eternal-mark" aria-hidden="true">✪</span>
-        <div class="eternal-copy">
-          <span class="eyebrow">永恒者 PAT</span>
-          <h2>支持过这里的人，会留下一个 ✪</h2>
-          <p>PAT 是长期荣誉身份，不代表游戏等级，也不影响胜负。✪ 会同步显示在 Bot 资料与群组昵称中。</p>
-        </div>
-        <div class="pat-meta">
-          <span>PAT 身份代码</span>
-          <span>✪ 专属标记</span>
-          <span>玩家资料同步</span>
-        </div>
-      </div>
-    </section>
-
-    <footer class="footer reveal">
-      <div class="footer-brand">
-        <span aria-hidden="true">✪</span>
-        <div>
-          <strong>XrayPapaGame</strong>
-          <small>由 XrayPapa 制作与维护</small>
-        </div>
-      </div>
-      <a class="back-to-bot" id="backToBot" href="https://t.me/XrayPapaGame_bot">
-        返回 @XrayPapaGame_bot
-        <i aria-hidden="true">→</i>
-      </a>
+    <footer class="author">
+      <span>作者</span>
+      <strong>XrayPapa</strong>
     </footer>
   </main>
 
-  <nav class="chapter-dock" aria-label="页面章节导航">
-    <a href="#home" data-section="home" class="is-active">首页</a>
-    <a href="#community" data-section="community">社区</a>
-    <a href="#universe" data-section="universe">玩法</a>
-    <a href="#pat" data-section="pat">PAT</a>
-  </nav>
-
-  <script src="main.js?v=3"></script>
+  <script src="main.js?v=4"></script>
 </body>
 </html>

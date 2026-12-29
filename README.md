@@ -10,13 +10,13 @@
 
 ## 页面内容
 
-- XrayPapaGame 主品牌；
-- 社区、玩家群体与 Bot 流程简述；
-- 当前开放的游戏与主菜单功能标签；
+- PAT 徽章与 `XrayPapaGame` 标题；
+- Telegram 频道、Telegram Bot、X 账号联系标签；
+- 当前 13 个开放游戏的名称循环；
 - 永恒者 PAT 说明；
-- 返回 `@XrayPapaGame_bot` 入口。
+- 作者 `XrayPapa`。
 
-徽章默认保持静止；点击徽章或“支持赏赞”标签时，执行一次 3D 翻转到 `XrayPapa` 并自动回正。
+徽章默认保持静止；点击徽章时，执行一次 3D 翻转到 `XrayPapa` 并自动回正。
 
 不读取玩家身份、不显示实时统计、不使用 CloudStorage、不调用 `sendData()`。
 
