@@ -560,23 +560,20 @@ button {
 /* 永恒者 PAT */
 
 .pat-section {
-  display: grid;
   position: relative;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 15px;
-  align-items: start;
   margin-top: 28px;
-  padding: 20px 18px;
+  padding: 19px 18px 18px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 24px;
   background:
-    radial-gradient(circle at 7% 10%, rgba(130, 107, 255, .18), transparent 35%),
-    radial-gradient(circle at 95% 105%, rgba(62, 151, 255, .1), transparent 38%),
-    linear-gradient(145deg, rgba(20, 24, 57, .72), rgba(7, 10, 25, .56));
+    radial-gradient(circle at 6% 4%, rgba(139, 116, 255, .2), transparent 34%),
+    radial-gradient(circle at 97% 100%, rgba(62, 151, 255, .12), transparent 40%),
+    linear-gradient(145deg, rgba(21, 25, 60, .76), rgba(7, 10, 26, .59));
   box-shadow:
-    inset 0 1px rgba(255, 255, 255, .085),
-    0 24px 58px rgba(0, 0, 12, .28);
+    inset 0 1px rgba(255, 255, 255, .1),
+    inset 0 -1px rgba(119, 154, 255, .04),
+    0 24px 58px rgba(0, 0, 12, .3);
 }
 
 .pat-section::before {
@@ -602,101 +599,169 @@ button {
 
 .pat-section::after {
   position: absolute;
-  top: -80px;
-  right: -70px;
-  width: 190px;
-  height: 190px;
+  top: -105px;
+  right: -80px;
+  width: 230px;
+  height: 230px;
   content: "";
   border: 1px solid rgba(175, 162, 255, .08);
   border-radius: 50%;
-  box-shadow: 0 0 0 34px rgba(175, 162, 255, .02), 0 0 0 68px rgba(108, 200, 255, .015);
+  box-shadow:
+    0 0 0 36px rgba(175, 162, 255, .018),
+    0 0 0 72px rgba(108, 200, 255, .012);
   pointer-events: none;
 }
 
-.pat-mark {
-  display: grid;
+.pat-sheen {
+  position: absolute;
+  z-index: 0;
+  top: -45%;
+  left: -55%;
+  width: 48%;
+  height: 190%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(163, 143, 255, .05) 25%,
+    rgba(255, 255, 255, .11) 50%,
+    rgba(116, 216, 255, .055) 74%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  animation: patSweep 8s ease-in-out infinite;
+}
+
+.pat-header,
+.pat-copy,
+.pat-identity {
   position: relative;
   z-index: 1;
-  width: 56px;
-  height: 56px;
-  place-items: center;
-  border: 1px solid rgba(213, 206, 255, .34);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 36% 28%, rgba(255, 255, 255, .15), rgba(101, 82, 255, .16) 44%, rgba(10, 14, 38, .65) 100%);
-  color: #f2eeff;
-  font-size: 23px;
-  text-shadow: 0 0 18px rgba(137, 108, 255, .78);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 10px 28px rgba(27, 24, 105, .28);
 }
 
-.pat-mark i {
-  position: absolute;
-  inset: -6px;
-  border: 1px solid rgba(180, 168, 255, .12);
-  border-top-color: rgba(190, 178, 255, .74);
-  border-radius: 50%;
-  animation: ringCW 7s linear infinite;
+.pat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(190, 204, 255, .1);
 }
 
-.pat-mark i::after {
-  position: absolute;
-  top: 1px;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  content: "";
-  border-radius: 50%;
-  background: #e6e0ff;
-  box-shadow: 0 0 9px #917cff;
-  transform: translateX(-50%);
+.pat-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: #eee9ff;
+  font-size: 13px;
+  font-weight: 740;
+  letter-spacing: .015em;
+  white-space: nowrap;
 }
 
-.pat-mark span {
-  animation: patSymbolBreath 3.8s ease-in-out infinite;
+.pat-kicker i {
+  color: #aa96ff;
+  font-size: 12px;
+  font-style: normal;
+  text-shadow: 0 0 10px rgba(137, 108, 255, .76);
+}
+
+.pat-system-code {
+  padding: 4px 8px;
+  border: 1px solid rgba(183, 170, 255, .25);
+  border-radius: 999px;
+  background: rgba(124, 103, 255, .1);
+  color: #c8bfff;
+  font: 760 10px/1 var(--font-display);
+  letter-spacing: .13em;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .07);
 }
 
 .pat-copy {
-  position: relative;
-  z-index: 1;
-}
-
-.pat-eyebrow {
-  color: #a596ff;
-  font-size: 9px;
-  font-weight: 740;
-  letter-spacing: .07em;
+  margin-top: 15px;
 }
 
 .pat-copy h2 {
-  margin: 3px 0 0;
+  margin: 0;
   color: #f8f7ff;
-  font: 740 20px/1.2 var(--font-display);
-  letter-spacing: -.03em;
+  font: 750 24px/1.18 var(--font-display);
+  letter-spacing: -.035em;
+}
+
+.pat-copy h2 span {
+  display: inline-block;
+  margin-left: 7px;
+  color: #a99cff;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .01em;
+  vertical-align: 2px;
 }
 
 .pat-copy p {
   margin: 8px 0 0;
   color: #afb7d4;
-  font-size: 11px;
-  line-height: 1.72;
+  font-size: 12px;
+  line-height: 1.76;
 }
 
-.pat-facts {
+.pat-identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 15px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(190, 204, 255, .095);
+}
+
+.pat-identity > div {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(190, 204, 255, .1);
+  border-radius: 13px;
+  background: rgba(7, 10, 25, .32);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035);
+}
+
+.pat-identity-wide {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 11px;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.pat-facts span {
-  padding: 5px 8px;
-  border: 1px solid rgba(190, 204, 255, .12);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .03);
-  color: #aeb6d4;
+.pat-identity dt {
+  color: #858faf;
   font-size: 9px;
-  font-weight: 630;
+  font-weight: 650;
+  letter-spacing: .03em;
+}
+
+.pat-identity dd {
+  margin: 4px 0 0;
+  color: #e8e6fa;
+  font: 720 14px/1.2 var(--font-display);
+}
+
+.pat-identity-wide dd {
+  margin-top: 0;
+  color: #f0edff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pat-identity-wide dd span {
+  color: #c7baff;
+  text-shadow: 0 0 10px rgba(139, 112, 255, .72);
+}
+
+.pat-symbol {
+  color: #d9d0ff !important;
+  font-size: 17px !important;
+  text-shadow: 0 0 12px rgba(139, 112, 255, .78);
 }
 
 /* 作者 */
@@ -796,9 +861,21 @@ button {
   100% { background-position: -80% 50%; opacity: 0; }
 }
 
-@keyframes patSymbolBreath {
-  0%, 100% { opacity: .86; transform: scale(.96); }
-  50% { opacity: 1; transform: scale(1.06); }
+@keyframes patSweep {
+  0%, 14% {
+    opacity: 0;
+    transform: translate3d(-8%, 0, 0) skewX(-17deg);
+  }
+  24% {
+    opacity: .9;
+  }
+  68% {
+    opacity: .9;
+  }
+  82%, 100% {
+    opacity: 0;
+    transform: translate3d(430%, 0, 0) skewX(-17deg);
+  }
 }
 
 @keyframes signatureLine {
