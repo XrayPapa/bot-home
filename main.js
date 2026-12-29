@@ -17,11 +17,14 @@
   let emblemCloseTimer = 0;
   let particleFrame = 0;
   let particleLastTime = 0;
+  let particleLastDraw = 0;
   let particleVisible = true;
   let particleWidth = 0;
   let particleHeight = 0;
   let particleDpr = 1;
+  let particleContext = null;
   let haloParticles = [];
+  let haloSprites = [];
 
   function insetValue(source, side) {
     const value = source && Number(source[side]);
@@ -164,8 +167,24 @@
     });
   }
 
+  function createHaloSprite(red, green, blue) {
+    const sprite = document.createElement("canvas");
+    sprite.width = 48;
+    sprite.height = 48;
+    const context = sprite.getContext("2d");
+    const glow = context.createRadialGradient(24, 24, 0, 24, 24, 24);
+    glow.addColorStop(0, "rgba(255,255,255,1)");
+    glow.addColorStop(0.14, `rgba(${red},${green},${blue},.96)`);
+    glow.addColorStop(0.36, `rgba(${red},${green},${blue},.42)`);
+    glow.addColorStop(0.72, `rgba(${red},${green},${blue},.08)`);
+    glow.addColorStop(1, `rgba(${red},${green},${blue},0)`);
+    context.fillStyle = glow;
+    context.fillRect(0, 0, 48, 48);
+    return sprite;
+  }
+
   function createHaloParticles() {
-    const count = reducedMotion ? 72 : 98;
+    const count = reducedMotion ? 66 : 90;
     const palette = [
       [255, 255, 255],
       [229, 226, 255],
@@ -173,6 +192,9 @@
       [111, 194, 255],
       [116, 230, 255],
     ];
+    haloSprites = palette.map(([red, green, blue]) =>
+      createHaloSprite(red, green, blue)
+    );
     const random = (() => {
       let seed = 481516;
       return () => {
@@ -183,6 +205,8 @@
 
     haloParticles = Array.from({ length: count }, (_, index) => {
       const star = index % 9 === 0;
+      const paletteIndex = index % palette.length;
+      const [red, green, blue] = palette[paletteIndex];
       return {
         angle: random() * Math.PI * 2,
         radius: 0.49 + random() * 0.43,
@@ -192,8 +216,10 @@
         wobble: random() * Math.PI * 2,
         size: star ? 1.6 + random() * 1.1 : 0.55 + random() * 1.45,
         alpha: 0.32 + random() * 0.62,
-        color: palette[index % palette.length],
+        sprite: haloSprites[paletteIndex],
+        lineColor: `rgb(${red},${green},${blue})`,
         star,
+        trail: star || index % 2 === 0,
         previousX: null,
         previousY: null,
       };
@@ -205,9 +231,13 @@
     const rect = particleHalo.getBoundingClientRect();
     particleWidth = Math.max(1, rect.width);
     particleHeight = Math.max(1, rect.height);
-    particleDpr = Math.min(2, window.devicePixelRatio || 1);
+    particleDpr = Math.min(1.5, window.devicePixelRatio || 1);
     particleHalo.width = Math.round(particleWidth * particleDpr);
     particleHalo.height = Math.round(particleHeight * particleDpr);
+    particleContext = particleHalo.getContext("2d", {
+      alpha: true,
+      desynchronized: true,
+    });
     haloParticles.forEach((particle) => {
       particle.previousX = null;
       particle.previousY = null;
@@ -215,9 +245,9 @@
   }
 
   function drawParticleHalo(time, deltaSeconds) {
-    if (!particleHalo) return;
-    const context = particleHalo.getContext("2d");
-    if (!context || !particleWidth || !particleHeight) return;
+    if (!particleHalo || !particleContext) return;
+    const context = particleContext;
+    if (!particleWidth || !particleHeight) return;
     const centerX = particleWidth * 0.5;
     const centerY = particleHeight * 0.5;
     const haloRadius = Math.min(particleWidth, particleHeight) * 0.5;
@@ -244,23 +274,26 @@
       const depthLight = Math.max(0.28, Math.min(1, 0.58 + (depth / haloRadius) * 0.62));
       const alpha = particle.alpha * depthLight;
       const radius = particle.size * perspective * (0.9 + depthLight * 0.16);
-      const [red, green, blue] = particle.color;
 
-      if (particle.previousX !== null && !reducedMotion) {
+      if (particle.trail && particle.previousX !== null && !reducedMotion) {
         context.beginPath();
         context.moveTo(particle.previousX, particle.previousY);
         context.lineTo(x, y);
-        context.strokeStyle = `rgba(${red},${green},${blue},${alpha * 0.18})`;
+        context.globalAlpha = alpha * 0.16;
+        context.strokeStyle = particle.lineColor;
         context.lineWidth = Math.max(0.45, radius * 0.72);
         context.stroke();
       }
 
-      context.beginPath();
-      context.fillStyle = `rgba(${red},${green},${blue},${alpha})`;
-      context.shadowColor = `rgba(${red},${green},${blue},.95)`;
-      context.shadowBlur = particle.star ? radius * 7 : radius * 5;
-      context.arc(x, y, radius, 0, Math.PI * 2);
-      context.fill();
+      const spriteSize = Math.max(4, radius * 11);
+      context.globalAlpha = alpha;
+      context.drawImage(
+        particle.sprite,
+        x - spriteSize * 0.5,
+        y - spriteSize * 0.5,
+        spriteSize,
+        spriteSize
+      );
 
       if (particle.star && depthLight > 0.58) {
         const streak = radius * (3.2 + depthLight);
@@ -269,7 +302,8 @@
         context.lineTo(x + streak, y);
         context.moveTo(x, y - streak * 0.65);
         context.lineTo(x, y + streak * 0.65);
-        context.strokeStyle = `rgba(${red},${green},${blue},${alpha * 0.46})`;
+        context.globalAlpha = alpha * 0.46;
+        context.strokeStyle = particle.lineColor;
         context.lineWidth = Math.max(0.45, radius * 0.42);
         context.stroke();
       }
@@ -279,7 +313,7 @@
     }
 
     context.globalCompositeOperation = "source-over";
-    context.shadowBlur = 0;
+    context.globalAlpha = 1;
   }
 
   function runParticleHalo(time) {
@@ -287,12 +321,14 @@
       particleFrame = 0;
       return;
     }
+    particleFrame = window.requestAnimationFrame(runParticleHalo);
+    if (time - particleLastDraw < 31) return;
     const deltaSeconds = particleLastTime
       ? Math.min(0.04, Math.max(0.001, (time - particleLastTime) / 1000))
       : 0.016;
     particleLastTime = time;
+    particleLastDraw = time;
     drawParticleHalo(time, deltaSeconds);
-    particleFrame = window.requestAnimationFrame(runParticleHalo);
   }
 
   function startParticleHalo() {
@@ -305,6 +341,7 @@
     const restart = () => {
       if (!particleFrame && !document.hidden && particleVisible) {
         particleLastTime = 0;
+        particleLastDraw = 0;
         particleFrame = window.requestAnimationFrame(runParticleHalo);
       }
     };
@@ -356,9 +393,43 @@
     const duplicateSet = firstSet.cloneNode(true);
     duplicateSet.setAttribute("aria-hidden", "true");
     gameTrack.appendChild(duplicateSet);
-    window.requestAnimationFrame(() => {
-      gameTrack.classList.add("is-ready");
-    });
+
+    const updateDistance = () => {
+      const distance = firstSet.getBoundingClientRect().width;
+      gameTrack.style.setProperty("--marquee-distance", `${-distance}px`);
+    };
+    const begin = () => {
+      updateDistance();
+      window.requestAnimationFrame(() => {
+        gameTrack.classList.add("is-ready");
+      });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(begin);
+    } else {
+      begin();
+    }
+
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(updateDistance);
+      observer.observe(firstSet);
+    } else {
+      window.addEventListener("resize", updateDistance);
+    }
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          gameTrack.classList.toggle(
+            "is-offscreen",
+            !entries.some((entry) => entry.isIntersecting)
+          );
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(gameTrack);
+    }
   }
 
   initializeTelegram();

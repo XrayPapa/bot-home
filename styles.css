@@ -1,9 +1,3 @@
-@property --pat-border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 :root {
   --bg: #050711;
   --surface: rgba(12, 16, 38, .64);
@@ -159,6 +153,8 @@ button {
   width: 126%;
   height: 126%;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .ring-system {
@@ -180,7 +176,7 @@ button {
 }
 
 .ring-ticks {
-  animation: ringCCW 72s linear infinite;
+  opacity: .72;
 }
 
 .ring-cw {
@@ -313,6 +309,7 @@ button {
 /* 标题 */
 
 .brand-title {
+  position: relative;
   margin: 7px -0.08em 0;
   padding: .08em .15em .18em;
   overflow: visible;
@@ -322,22 +319,31 @@ button {
   filter: drop-shadow(0 10px 24px rgba(78, 66, 214, .24));
 }
 
+.brand-title::after {
+  position: absolute;
+  z-index: 2;
+  inset: .08em .15em .18em;
+  content: attr(data-text);
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .9) 50%, transparent 62%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: inherit;
+  pointer-events: none;
+  animation: titleSheen 2.4s ease-out 1.05s 1 both;
+}
+
 .title-letter {
   display: inline-block;
-  padding-inline: .012em;
   background: linear-gradient(112deg, #fff 0%, #e8e4ff 22%, #a692ff 43%, #6eb7ff 61%, #fff 82%, #d8d3ff 100%);
-  background-size: 540% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   transform-origin: 50% 78%;
   backface-visibility: hidden;
-  animation:
-    titleLetterIn .84s cubic-bezier(.18, .78, .2, 1) both,
-    titleFlow 5.8s ease-in-out infinite;
-  animation-delay:
-    calc(var(--i) * 55ms),
-    calc(1.05s + var(--i) * 88ms);
+  animation: titleLetterIn .84s cubic-bezier(.18, .78, .2, 1) both;
+  animation-delay: calc(var(--i) * 55ms);
 }
 
 /* 联系方式 */
@@ -369,7 +375,6 @@ button {
   color: inherit;
   text-align: center;
   text-decoration: none;
-  backdrop-filter: blur(16px);
   transition: border-color .2s ease, background .2s ease, transform .2s ease;
 }
 
@@ -483,19 +488,44 @@ button {
 }
 
 .game-marquee {
+  position: relative;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.game-marquee::before,
+.game-marquee::after {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  content: "";
+  pointer-events: none;
+}
+
+.game-marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, #050711 8%, rgba(5, 7, 17, 0));
+}
+
+.game-marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, #050711 8%, rgba(5, 7, 17, 0));
 }
 
 .game-track {
   display: flex;
   width: max-content;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .game-track.is-ready {
   animation: gameDrift 38s linear infinite;
+}
+
+.game-track.is-offscreen {
+  animation-play-state: paused;
 }
 
 .game-set {
@@ -547,7 +577,6 @@ button {
   box-shadow:
     inset 0 1px rgba(255, 255, 255, .085),
     0 24px 58px rgba(0, 0, 12, .28);
-  backdrop-filter: blur(24px) saturate(145%);
 }
 
 .pat-section::before {
@@ -558,7 +587,7 @@ button {
   content: "";
   border-radius: inherit;
   background: conic-gradient(
-    from var(--pat-border-angle),
+    from 118deg,
     transparent 0 30%,
     rgba(170, 148, 255, .82) 42%,
     rgba(105, 216, 255, .62) 51%,
@@ -569,7 +598,6 @@ button {
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   pointer-events: none;
-  animation: patBorder 7s linear infinite;
 }
 
 .pat-section::after {
@@ -622,6 +650,10 @@ button {
   background: #e6e0ff;
   box-shadow: 0 0 9px #917cff;
   transform: translateX(-50%);
+}
+
+.pat-mark span {
+  animation: patSymbolBreath 3.8s ease-in-out infinite;
 }
 
 .pat-copy {
@@ -735,8 +767,8 @@ button {
 }
 
 @keyframes gameDrift {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  from { transform: translate3d(var(--marquee-distance, -50%), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes titleLetterIn {
@@ -757,13 +789,16 @@ button {
   }
 }
 
-@keyframes titleFlow {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+@keyframes titleSheen {
+  0% { background-position: 180% 50%; opacity: 0; }
+  14% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { background-position: -80% 50%; opacity: 0; }
 }
 
-@keyframes patBorder {
-  to { --pat-border-angle: 360deg; }
+@keyframes patSymbolBreath {
+  0%, 100% { opacity: .86; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 
 @keyframes signatureLine {
