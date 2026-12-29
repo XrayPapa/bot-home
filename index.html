@@ -3,259 +3,207 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05060d">
+  <meta name="theme-color" content="#050711">
   <meta name="description" content="XrayPapaGame 是建立在 Telegram 上的互动游戏与成员社区，通过 @XrayPapaGame_bot 管理玩家身份、游戏记录和社区功能。">
   <title>XrayPapaGame · 社区主入口</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-  <canvas id="particleCanvas" aria-hidden="true"></canvas>
   <div class="ambient" aria-hidden="true">
-    <div class="aurora aurora-a"></div>
-    <div class="aurora aurora-b"></div>
-    <div class="aurora aurora-c"></div>
-    <div class="star-veil"></div>
-    <div class="noise"></div>
+    <i class="ambient-glow glow-a"></i>
+    <i class="ambient-glow glow-b"></i>
+    <i class="ambient-grid"></i>
   </div>
 
   <main class="page">
     <section class="hero" id="home" aria-labelledby="brandTitle">
-      <div class="hero-glow" aria-hidden="true"></div>
-
-      <div class="emblem-stage" id="emblemStage" data-phase="pat">
-        <div class="emblem-aura" aria-hidden="true"></div>
-
+      <button
+        class="emblem-stage"
+        id="emblemStage"
+        type="button"
+        aria-label="PAT 永恒者徽章，点击查看 XrayPapa"
+        aria-pressed="false"
+      >
+        <span class="emblem-halo" aria-hidden="true"></span>
         <svg class="ring-system" viewBox="0 0 520 520" aria-hidden="true">
           <defs>
             <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f7f3ff"/>
-              <stop offset=".32" stop-color="#8b5cf6"/>
-              <stop offset=".66" stop-color="#4f8cff"/>
-              <stop offset="1" stop-color="#c4b5fd"/>
+              <stop offset="0" stop-color="#f8f5ff"/>
+              <stop offset=".34" stop-color="#8b6cff"/>
+              <stop offset=".68" stop-color="#4d9dff"/>
+              <stop offset="1" stop-color="#c8bdff"/>
             </linearGradient>
-            <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-              <feGaussianBlur stdDeviation="10" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
           </defs>
-
-          <g class="ring-idle ring-cw">
-            <circle cx="260" cy="260" r="212" fill="none" stroke="url(#ringGradient)" stroke-width="2.5" stroke-dasharray="9 17" opacity=".82"/>
-            <circle cx="260" cy="260" r="196" fill="none" stroke="rgba(196,181,253,.28)" stroke-width="1"/>
-            <circle cx="260" cy="48" r="5" fill="#f5f1ff" filter="url(#softGlow)"/>
-            <circle cx="454" cy="334" r="3.5" fill="#7dd3fc"/>
-            <circle cx="94" cy="370" r="4" fill="#a78bfa"/>
+          <g class="ring-cw">
+            <circle cx="260" cy="260" r="218" fill="none" stroke="url(#ringGradient)" stroke-width="1.8" stroke-dasharray="3 15" opacity=".74"/>
+            <circle cx="260" cy="260" r="196" fill="none" stroke="rgba(202,211,255,.2)" stroke-width="1"/>
+            <circle cx="260" cy="42" r="3.6" fill="#f8f5ff"/>
+            <circle cx="460" cy="338" r="2.8" fill="#68ddff"/>
           </g>
-
-          <g class="ring-idle ring-ccw">
-            <circle cx="260" cy="260" r="171" fill="none" stroke="url(#ringGradient)" stroke-width="1.5" stroke-dasharray="3 12" opacity=".7"/>
-            <path d="M260 60 L270 89 L260 83 L250 89 Z" fill="#b8a7ff"/>
-            <path d="M460 260 L431 270 L437 260 L431 250 Z" fill="#7dd3fc"/>
-            <path d="M260 460 L250 431 L260 437 L270 431 Z" fill="#a78bfa"/>
-            <path d="M60 260 L89 250 L83 260 L89 270 Z" fill="#b8a7ff"/>
-          </g>
-
-          <g class="ring-turbo">
-            <path d="M260 38 A222 222 0 0 1 463 149" fill="none" stroke="#ddd4ff" stroke-width="4" stroke-linecap="round" filter="url(#softGlow)"/>
-            <path d="M58 366 A222 222 0 0 0 251 481" fill="none" stroke="#78bdfc" stroke-width="3" stroke-linecap="round" filter="url(#softGlow)"/>
+          <g class="ring-ccw">
+            <circle cx="260" cy="260" r="174" fill="none" stroke="url(#ringGradient)" stroke-width="1.2" stroke-dasharray="44 16 8 16" opacity=".52"/>
+            <path d="M260 68 L267 89 L260 85 L253 89 Z" fill="#bdb0ff"/>
+            <path d="M452 260 L431 267 L435 260 L431 253 Z" fill="#6dcfff"/>
           </g>
         </svg>
 
-        <div class="emblem-flipper" id="emblemFlipper">
-          <div class="badge-face badge-front">
+        <span class="emblem-flipper" id="emblemFlipper">
+          <span class="badge-face badge-front">
             <svg class="pat-core" viewBox="0 0 520 520" role="img" aria-label="PAT 永恒者星徽">
               <defs>
-                <linearGradient id="starGradient" x1=".12" y1=".05" x2=".88" y2=".95">
+                <linearGradient id="starGradient" x1=".1" y1=".05" x2=".9" y2=".95">
                   <stop offset="0" stop-color="#fff"/>
-                  <stop offset=".28" stop-color="#ded7ff"/>
-                  <stop offset=".62" stop-color="#8b5cf6"/>
-                  <stop offset="1" stop-color="#3f7cff"/>
+                  <stop offset=".3" stop-color="#e1dcff"/>
+                  <stop offset=".66" stop-color="#8b6cff"/>
+                  <stop offset="1" stop-color="#4194ff"/>
                 </linearGradient>
-                <linearGradient id="patRimGradient" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#f7f3ff"/>
-                  <stop offset=".32" stop-color="#8b5cf6"/>
-                  <stop offset=".66" stop-color="#4f8cff"/>
-                  <stop offset="1" stop-color="#c4b5fd"/>
+                <linearGradient id="rimGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fff"/>
+                  <stop offset=".38" stop-color="#9b7cff"/>
+                  <stop offset=".72" stop-color="#4d9dff"/>
+                  <stop offset="1" stop-color="#d3c9ff"/>
                 </linearGradient>
-                <radialGradient id="coreGlow">
-                  <stop offset="0" stop-color="#fff" stop-opacity=".96"/>
-                  <stop offset=".28" stop-color="#a78bfa" stop-opacity=".6"/>
-                  <stop offset="1" stop-color="#4f46e5" stop-opacity="0"/>
+                <radialGradient id="coreSurface">
+                  <stop offset="0" stop-color="#24264f" stop-opacity=".96"/>
+                  <stop offset=".64" stop-color="#111531" stop-opacity=".98"/>
+                  <stop offset="1" stop-color="#090c20"/>
                 </radialGradient>
-                <filter id="coreGlowFilter" x="-80%" y="-80%" width="260%" height="260%">
-                  <feGaussianBlur stdDeviation="12" result="blur"/>
-                  <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
               </defs>
-
-              <circle cx="260" cy="260" r="222" fill="url(#coreGlow)" opacity=".5"/>
-              <g class="star-core">
-                <circle cx="260" cy="260" r="142" fill="rgba(78,62,170,.16)" stroke="url(#patRimGradient)" stroke-width="5"/>
-                <circle cx="260" cy="260" r="130" fill="rgba(10,12,28,.72)" stroke="rgba(226,218,255,.55)" stroke-width="1.4"/>
-                <polygon
-                  points="260,118 291,213 391,213 310,272 341,368 260,309 179,368 210,272 129,213 229,213"
-                  fill="url(#starGradient)"
-                  stroke="#f7f3ff"
-                  stroke-width="3"
-                  stroke-linejoin="round"
-                  filter="url(#coreGlowFilter)"/>
-                <path d="M260 151 L278 210 L337 210 L289 245 L307 304 L260 269 L213 304 L231 245 L183 210 L242 210 Z" fill="rgba(255,255,255,.24)"/>
-              </g>
+              <circle cx="260" cy="260" r="148" fill="rgba(91,82,214,.12)"/>
+              <circle cx="260" cy="260" r="138" fill="url(#coreSurface)" stroke="url(#rimGradient)" stroke-width="4"/>
+              <circle cx="260" cy="260" r="126" fill="none" stroke="rgba(232,228,255,.16)" stroke-width="1"/>
+              <polygon
+                points="260,124 290,214 386,214 308,270 338,364 260,308 182,364 212,270 134,214 230,214"
+                fill="url(#starGradient)"
+                stroke="#f8f5ff"
+                stroke-width="2.4"
+                stroke-linejoin="round"/>
+              <path d="M260 153 L278 211 L334 211 L288 244 L305 301 L260 268 L215 301 L232 244 L186 211 L242 211 Z" fill="rgba(255,255,255,.2)"/>
             </svg>
-          </div>
+          </span>
 
-          <div class="badge-face badge-back" aria-hidden="true">
+          <span class="badge-face badge-back" aria-hidden="true">
             <span class="name-face-kicker">XrayPapaGame 创始人</span>
-            <strong class="name-face-word">XrayPapa</strong>
-            <span class="name-face-rule"></span>
-            <span class="name-face-caption">游戏制作与社区维护</span>
-          </div>
+            <strong>XrayPapa</strong>
+            <i></i>
+            <small>游戏制作与社区维护</small>
+          </span>
+        </span>
+      </button>
+
+      <div class="hero-copy">
+        <p class="eyebrow">Telegram 互动社区</p>
+        <h1 id="brandTitle">XrayPapaGame</h1>
+        <p class="hero-summary">玩家身份、原创玩法与群组互动，都在这里。</p>
+        <div class="hero-actions">
+          <a class="action-primary" href="#universe">进入游戏与功能</a>
+          <a href="#community">了解社区</a>
         </div>
-
-        <div class="emblem-scan" aria-hidden="true"></div>
-        <div class="emblem-flash" aria-hidden="true"></div>
-        <div class="shock-ring shock-a" aria-hidden="true"></div>
-        <div class="shock-ring shock-b" aria-hidden="true"></div>
-        <span class="orbit-spark spark-a" aria-hidden="true">✦</span>
-        <span class="orbit-spark spark-b" aria-hidden="true">✧</span>
-        <span class="orbit-spark spark-c" aria-hidden="true">✦</span>
-        <span class="orbit-spark spark-d" aria-hidden="true">✧</span>
-        <div class="emblem-burst" id="emblemBurst" aria-hidden="true"></div>
-      </div>
-
-      <p class="hero-kicker">
-        <i aria-hidden="true"></i>
-        <span id="emblemCaption" aria-live="polite">PAT 永恒者品牌徽章</span>
-      </p>
-      <h1 id="brandTitle">XrayPapaGame</h1>
-      <p class="hero-subtitle">Telegram 互动社区 · 由 XrayPapa 制作</p>
-      <p class="hero-summary">玩法、审核、身份和记录，都从 <strong>@XrayPapaGame_bot</strong> 开始。</p>
-      <div class="hero-actions">
-        <a class="hero-action hero-action-primary" href="#community">先认识这里</a>
-        <a class="hero-action" href="#universe">看游戏与功能</a>
-      </div>
-      <div class="scroll-cue" aria-hidden="true">
-        <span>向下浏览</span>
-        <i></i>
       </div>
     </section>
 
     <section class="section community-section reveal" id="community">
       <div class="section-heading">
-        <p class="section-index">01 · 关于这里</p>
-        <h2>把 Telegram 群组、玩家身份和互动玩法接在一起</h2>
+        <span class="eyebrow">社区</span>
+        <h2>一个围绕真实互动建立的 Telegram 社区</h2>
       </div>
 
-      <div class="community-grid">
+      <div class="community-layout">
         <div class="community-copy">
-          <p class="community-lead">XrayPapaGame 是一个建立在 Telegram 上的成人向互动社区。玩家主要来自男同与 BDSM 兴趣圈，也会在游戏里接触到臣服、羞耻、贞操管理、任务执行和公开记录等玩法。</p>
-          <p>这里的内容不只是在 Bot 私聊里点几下按钮。很多游戏需要玩家在主群的话题里报名、等待其他人、填写内容、上传视频证明，经过审核后再完成结算或在群内公开。</p>
-          <p><strong>@XrayPapaGame_bot</strong> 是统一入口。注册后，玩家会获得自己的 XPID；等级决定可以进入哪些游戏，金币、任务、审核状态和游戏记录都跟着这个身份保存。</p>
-          <p>赏金委托、羞耻法庭、任务接龙、寻呼电台和问题反馈等流程，也都通过同一个 Bot 或同一组群内话题连接起来。这样做是为了让每一次参与、处理和结果都有明确去处。</p>
+          <p>XrayPapaGame 面向成年男同与 BDSM 兴趣玩家。游戏围绕臣服、羞耻、上锁、任务和公开记录展开。</p>
+          <p><strong>@XrayPapaGame_bot</strong> 统一处理身份、等级、审核与提醒；主群话题负责报名、投票和公开内容。</p>
         </div>
 
-        <div class="community-facts" aria-label="社区与 Bot 说明">
-          <article class="community-fact">
-            <span class="fact-number">玩家</span>
-            <h3>成年男同与 BDSM 兴趣玩家</h3>
-            <p>有人偏爱上锁与打卡，有人参与法庭、赏金、联机任务或匿名树洞。不同玩法共用身份，但规则各自独立。</p>
-          </article>
-          <article class="community-fact">
-            <span class="fact-number">群组</span>
-            <h3>私聊操作，群内互动</h3>
-            <p>报名、公开投票、留档和成果展示会进入对应话题；涉及个人选择、私信通知和资料查询的内容留在 Bot 私聊。</p>
-          </article>
-          <article class="community-fact">
-            <span class="fact-number">Bot</span>
-            <h3>身份、流程与记录都由它衔接</h3>
-            <p>XPID、等级、游戏菜单、定时提醒、审核转发、工单和玩家资料都放在 @XrayPapaGame_bot 里处理。</p>
-          </article>
-        </div>
+        <dl class="community-facts">
+          <div>
+            <dt>玩家身份</dt>
+            <dd>XPID 与等级，记录会持续保存在同一账号下。</dd>
+          </div>
+          <div>
+            <dt>群组互动</dt>
+            <dd>报名、合议、投票和成果公开都有各自的专属话题。</dd>
+          </div>
+          <div>
+            <dt>Bot 流程</dt>
+            <dd>菜单、验证码、审核转发、定时提醒和工单都从 Bot 发起。</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
     <section class="section feature-section reveal" id="universe">
-      <div class="section-heading">
-        <p class="section-index">02 · 游戏与功能</p>
-        <h2>顺着轨道，把玩法和功能看一遍</h2>
-        <p class="section-lead">轨道上的每一项，都是目前能从 Bot 游戏列表或主菜单进入的内容。点一下标签，下方会说明它具体做什么。</p>
+      <div class="section-heading section-heading-row">
+        <div>
+          <span class="eyebrow">游戏与功能</span>
+          <h2>当前可以从 Bot 进入的内容</h2>
+        </div>
+        <p>点任意标签查看具体说明。</p>
       </div>
 
-      <div class="feature-orbit-card">
-        <div class="feature-track-meta">
-          <span><i aria-hidden="true"></i> 自动向右巡回</span>
-          <span>悬停或点击可暂停</span>
-        </div>
-
+      <div class="feature-shell">
         <div class="feature-viewport">
           <div class="feature-track" id="featureTrack">
             <div class="feature-set">
               <button class="feature-tag" type="button" data-feature="game-list" data-kind="system">
-                <span class="feature-icon" aria-hidden="true">🎮</span><span>游戏列表</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🎮</span>游戏列表
               </button>
               <button class="feature-tag" type="button" data-feature="bounty" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🏛️</span><span>赏金公会</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🏛️</span>赏金公会
               </button>
               <button class="feature-tag" type="button" data-feature="niumiu" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🐮</span><span>牛牛的自我救赎</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🐮</span>牛牛的自我救赎
               </button>
               <button class="feature-tag" type="button" data-feature="court" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">⚖️</span><span>羞耻法庭</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">⚖️</span>羞耻法庭
               </button>
               <button class="feature-tag" type="button" data-feature="prison" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🔒</span><span>囚徒困境</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🔒</span>囚徒困境
               </button>
               <button class="feature-tag" type="button" data-feature="puppy" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🎴</span><span>狗姿认证</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🎴</span>狗姿认证
               </button>
               <button class="feature-tag" type="button" data-feature="jbti" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🧬</span><span>性癖鉴定</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🧬</span>性癖鉴定
               </button>
               <button class="feature-tag" type="button" data-feature="shudong" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🌳</span><span>骚狗树洞</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🌳</span>骚狗树洞
               </button>
               <button class="feature-tag" type="button" data-feature="sush" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">⚡</span><span>速射竞技</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">⚡</span>速射竞技
               </button>
               <button class="feature-tag" type="button" data-feature="roll" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🎲</span><span>骰子游戏</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🎲</span>骰子游戏
               </button>
               <button class="feature-tag" type="button" data-feature="rollpvp" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">⚔️</span><span>骰子对战</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">⚔️</span>骰子对战
               </button>
               <button class="feature-tag" type="button" data-feature="jielong" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🔗</span><span>任务接龙</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🔗</span>任务接龙
               </button>
               <button class="feature-tag" type="button" data-feature="dang" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">📁</span><span>骚狗档案</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">📁</span>骚狗档案
               </button>
               <button class="feature-tag" type="button" data-feature="cp" data-kind="game">
-                <span class="feature-icon" aria-hidden="true">🎫</span><span>高潮彩票</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🎫</span>高潮彩票
               </button>
               <button class="feature-tag" type="button" data-feature="pager" data-kind="feature">
-                <span class="feature-icon" aria-hidden="true">📻</span><span>寻呼电台</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">📻</span>寻呼电台
               </button>
               <button class="feature-tag" type="button" data-feature="feedback" data-kind="feature">
-                <span class="feature-icon" aria-hidden="true">📝</span><span>问题与建议</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">📝</span>问题与建议
               </button>
               <button class="feature-tag" type="button" data-feature="profile" data-kind="feature">
-                <span class="feature-icon" aria-hidden="true">🆔</span><span>个人中心</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🆔</span>个人中心
               </button>
               <button class="feature-tag" type="button" data-feature="cert" data-kind="feature">
-                <span class="feature-icon" aria-hidden="true">🏅</span><span>等级认证</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">🏅</span>等级认证
               </button>
               <button class="feature-tag" type="button" data-feature="support" data-kind="feature" data-egg="pat">
-                <span class="feature-icon" aria-hidden="true">❤️</span><span>支持赏赞</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">✪</span>支持赏赞
               </button>
               <button class="feature-tag" type="button" data-feature="join" data-kind="feature">
-                <span class="feature-icon" aria-hidden="true">🔗</span><span>加入游戏总群</span><i aria-hidden="true">✦</i>
+                <span aria-hidden="true">↗</span>加入游戏总群
               </button>
             </div>
           </div>
@@ -263,68 +211,53 @@
 
         <article class="feature-brief" id="featureBrief" aria-live="polite">
           <div class="feature-brief-icon" id="featureBriefIcon" aria-hidden="true">🎮</div>
-          <div class="feature-brief-copy">
-            <span class="feature-brief-kind" id="featureBriefKind">游戏入口</span>
+          <div>
+            <span id="featureBriefKind">游戏入口</span>
             <h3 id="featureBriefTitle">游戏列表</h3>
             <p id="featureBriefText">从同一个入口查看当前已开放的游戏，并按照等级和状态进入对应玩法。</p>
           </div>
-          <span class="feature-brief-mark" aria-hidden="true">✦</span>
         </article>
       </div>
     </section>
 
     <section class="section eternal-section reveal" id="pat">
       <div class="eternal-card">
-        <div class="eternal-rings" aria-hidden="true">
-          <i></i><i></i><span>✪</span>
+        <span class="eternal-mark" aria-hidden="true">✪</span>
+        <div class="eternal-copy">
+          <span class="eyebrow">永恒者 PAT</span>
+          <h2>支持过这里的人，会留下一个 ✪</h2>
+          <p>PAT 是长期荣誉身份，不代表游戏等级，也不影响胜负。✪ 会同步显示在 Bot 资料与群组昵称中。</p>
         </div>
-        <p class="section-index">03 · 永恒者 PAT</p>
-        <h2>支持过 XrayPapaGame 的人，会留下一个 ✪</h2>
-        <p class="eternal-lead">PAT 是 XrayPapaGame 为曾经主动支持社区建设的玩家设立的长期荣誉身份。获得这项荣誉后，玩家的 Bot 资料与群组展示中会出现专属标记 ✪。</p>
-        <p>PAT 不代表游戏等级，也不会改变胜负。它是一份明确的记录：有人曾为这个社区的建设出过一份力。</p>
-
-        <div class="pat-facts">
-          <div class="pat-fact">
-            <strong>PAT</strong>
-            <span>系统身份代码</span>
-          </div>
-          <div class="pat-fact">
-            <strong>✪</strong>
-            <span>永恒者专属标记</span>
-          </div>
-          <div class="pat-fact">
-            <strong>同步展示</strong>
-            <span>玩家资料与群组名称</span>
-          </div>
+        <div class="pat-meta">
+          <span>PAT 身份代码</span>
+          <span>✪ 专属标记</span>
+          <span>玩家资料同步</span>
         </div>
-
-        <blockquote>谢谢你曾支持 XrayPapaGame。这份心意会被记在永恒者名录里。</blockquote>
       </div>
     </section>
 
     <footer class="footer reveal">
-      <div class="footer-mark" aria-hidden="true">✪</div>
-      <h2>XrayPapaGame</h2>
-      <p>Telegram 互动社区 · 由 XrayPapa 制作与维护</p>
-      <p class="footer-note">这里是社区主入口。进入游戏、查看记录或发送消息，请回到 @XrayPapaGame_bot。</p>
+      <div class="footer-brand">
+        <span aria-hidden="true">✪</span>
+        <div>
+          <strong>XrayPapaGame</strong>
+          <small>由 XrayPapa 制作与维护</small>
+        </div>
+      </div>
       <a class="back-to-bot" id="backToBot" href="https://t.me/XrayPapaGame_bot">
-        <span>返回 @XrayPapaGame_bot</span>
+        返回 @XrayPapaGame_bot
         <i aria-hidden="true">→</i>
       </a>
-      <div class="footer-meta">
-        <span>制作与维护：XrayPapa</span>
-        <span>Telegram × @XrayPapaGame_bot</span>
-      </div>
     </footer>
   </main>
 
-  <nav class="chapter-dock" id="chapterDock" aria-label="页面章节导航">
+  <nav class="chapter-dock" aria-label="页面章节导航">
     <a href="#home" data-section="home" class="is-active">首页</a>
     <a href="#community" data-section="community">社区</a>
-    <a href="#universe" data-section="universe">轨道</a>
+    <a href="#universe" data-section="universe">玩法</a>
     <a href="#pat" data-section="pat">PAT</a>
   </nav>
 
-  <script src="main.js?v=2"></script>
+  <script src="main.js?v=3"></script>
 </body>
 </html>

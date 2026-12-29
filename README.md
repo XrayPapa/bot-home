@@ -5,17 +5,18 @@
 ## 文件
 
 - `index.html`：单页品牌叙事与 PAT 矢量徽章
-- `styles.css`：蓝紫星环、粒子背景、响应式布局与动效
-- `main.js`：开场徽章动画、Canvas 星尘、全屏安全区与返回 Bot
+- `styles.css`：蓝紫星环、通透玻璃层次、响应式布局与状态样式
+- `main.js`：手动徽章翻转、游戏与功能轨道、全屏安全区与返回 Bot
 
 ## 页面内容
 
 - XrayPapaGame 主品牌；
-- 社区介绍；
-- XPID、原创游戏、PAT 三大支柱；
-- XrayPapaGame 游戏宇宙；
+- 社区、玩家群体与 Bot 流程简述；
+- 当前开放的游戏与主菜单功能标签；
 - 永恒者 PAT 说明；
 - 返回 `@XrayPapaGame_bot` 入口。
+
+徽章默认保持静止；点击徽章或“支持赏赞”标签时，执行一次 3D 翻转到 `XrayPapa` 并自动回正。
 
 不读取玩家身份、不显示实时统计、不使用 CloudStorage、不调用 `sendData()`。
 
