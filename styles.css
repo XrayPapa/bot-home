@@ -407,6 +407,7 @@ button {
   display: grid;
   width: 30px;
   height: 30px;
+  flex: 0 0 30px;
   place-items: center;
   border-radius: 50%;
   background: rgba(77, 157, 255, .14);
@@ -438,14 +439,18 @@ button {
 }
 
 .x-icon {
-  background: #f8f8f8;
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+  margin-block: 2px;
+  background: #f3f3f3;
   color: #050505;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, .24);
+  box-shadow: 0 4px 11px rgba(0, 0, 0, .2);
 }
 
 .x-icon svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   fill: #050505;
 }
 
