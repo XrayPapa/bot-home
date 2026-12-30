@@ -49,6 +49,7 @@
   let haloParticles = [];
   let haloSprites = [];
   let haloFlashSprite = null;
+  let haloPatText = null;
   let patTargets = [];
   let particleAnimationClock = 0;
   let patPhaseIndex = 0;
@@ -284,7 +285,8 @@
       haloParticles.forEach((particle) => {
         particle.burstStartX = particle.currentX ?? particleWidth * 0.5;
         particle.burstStartY = particle.currentY ?? particleHeight * 0.5;
-        particle.burstStartAlpha = particle.currentAlpha || 0.9;
+        particle.burstStartAlpha =
+          particle.patIndex >= 0 ? 1 : particle.currentAlpha || 0.9;
         particle.burstStartRadius = particle.currentRadius || 0.8;
       });
     } else if (phase === "recover") {
@@ -308,6 +310,57 @@
     }
   }
 
+  function createPatTextSprite(
+    sampleWidth,
+    sampleHeight,
+    font,
+    letters,
+    widths,
+    gap,
+    startX,
+    drawY
+  ) {
+    const padding = 18;
+    const sprite = document.createElement("canvas");
+    sprite.width = sampleWidth + padding * 2;
+    sprite.height = sampleHeight + padding * 2;
+    const context = sprite.getContext("2d");
+    context.clearRect(0, 0, sprite.width, sprite.height);
+    context.font = font;
+    context.textBaseline = "middle";
+    context.textAlign = "left";
+    const gradient = context.createLinearGradient(
+      0,
+      padding,
+      0,
+      padding + sampleHeight
+    );
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.34, "#f1edff");
+    gradient.addColorStop(0.64, "#b8a8ff");
+    gradient.addColorStop(1, "#7dc9ff");
+
+    const drawLetters = (method) => {
+      let x = padding + startX;
+      letters.forEach((letter, index) => {
+        context[method](letter, x, padding + drawY);
+        x += widths[index] + gap;
+      });
+    };
+
+    context.save();
+    context.shadowColor = "rgba(139,112,255,.94)";
+    context.shadowBlur = 13;
+    context.fillStyle = gradient;
+    drawLetters("fillText");
+    context.shadowBlur = 0;
+    context.strokeStyle = "rgba(255,255,255,.76)";
+    context.lineWidth = 1.15;
+    drawLetters("strokeText");
+    context.restore();
+    haloPatText = sprite;
+  }
+
   function createPatTargets() {
     const centerX = particleWidth * 0.5;
     const centerY = particleHeight * 0.5;
@@ -322,7 +375,8 @@
     sample.height = sampleHeight;
     const context = sample.getContext("2d", { willReadFrequently: true });
     context.clearRect(0, 0, sampleWidth, sampleHeight);
-    context.font = `900 ${fontSize}px Arial, "Arial Black", sans-serif`;
+    const font = `900 ${fontSize}px Arial, "Arial Black", sans-serif`;
+    context.font = font;
     context.fillStyle = "#fff";
     context.textBaseline = "middle";
     context.textAlign = "left";
@@ -332,12 +386,23 @@
     const widths = letters.map((letter) => context.measureText(letter).width);
     const totalWidth =
       widths.reduce((sum, width) => sum + width, 0) + gap * (letters.length - 1);
-    let drawX = Math.round((sampleWidth - totalWidth) * 0.5);
+    const startX = Math.round((sampleWidth - totalWidth) * 0.5);
+    let drawX = startX;
     const drawY = Math.round(sampleHeight * 0.52);
     letters.forEach((letter, index) => {
       context.fillText(letter, drawX, drawY);
       drawX += widths[index] + gap;
     });
+    createPatTextSprite(
+      sampleWidth,
+      sampleHeight,
+      font,
+      letters,
+      widths,
+      gap,
+      startX,
+      drawY
+    );
 
     const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
     let step = 3;
@@ -399,6 +464,7 @@
     });
     if (emblemStage) {
       emblemStage.dataset.patParticles = String(patTargets.length);
+      emblemStage.dataset.patText = "solid";
     }
   }
 
@@ -537,6 +603,40 @@
       context.stroke();
     }
 
+    if (haloPatText) {
+      let textAlpha = 0;
+      let textScale = 1;
+      if (phase === "converge") {
+        const progress = clamp(phaseElapsed / 1600);
+        textAlpha = easeInOutCubic(clamp((progress - 0.68) / 0.32));
+        textScale = 0.94 + textAlpha * 0.06;
+      } else if (phase === "hold") {
+        textAlpha = clamp(phaseElapsed / 260);
+        textScale = 1 + Math.sin(animationTime * 0.0032) * 0.012;
+      } else if (phase === "charge") {
+        const progress = easeInOutCubic(clamp(phaseElapsed / 450));
+        textAlpha = 1;
+        textScale = 1 - progress * 0.035;
+      } else if (phase === "burst") {
+        const progress = clamp(phaseElapsed / 800);
+        textAlpha = 1 - clamp(progress / 0.17);
+        textScale = 1 + easeOutCubic(progress) * 0.045;
+      }
+
+      if (textAlpha > 0) {
+        const width = haloPatText.width * textScale;
+        const height = haloPatText.height * textScale;
+        const x = centerX - width * 0.5;
+        const y = centerY - height * 0.5;
+        context.globalCompositeOperation = "source-over";
+        context.globalAlpha = textAlpha;
+        context.drawImage(haloPatText, x, y, width, height);
+        context.globalCompositeOperation = "lighter";
+        context.globalAlpha = textAlpha * 0.42;
+        context.drawImage(haloPatText, x, y, width, height);
+      }
+    }
+
     context.globalCompositeOperation = "lighter";
 
     for (const particle of haloParticles) {
@@ -588,25 +688,20 @@
             (0.78 + particle.size * 0.13);
           x = startX + dx * eased + (-dy / length) * arc;
           y = startY + dy * eased + (dx / length) * arc;
-          alpha = freeAlpha + (1 - freeAlpha) * eased;
+          const solidMix = easeInOutCubic(
+            clamp((progress - 0.68) / 0.32)
+          );
+          alpha =
+            (freeAlpha + (1 - freeAlpha) * eased) * (1 - solidMix);
           radius += (particle.writerSize - radius) * eased;
         } else if (phase === "hold") {
-          const lock = clamp(phaseElapsed / 320);
-          const wave =
-            0.92 +
-            0.08 *
-              Math.sin(
-                animationTime * 0.0065 -
-                  target.x * 0.06 +
-                  particle.patIndex * 0.025
-              );
           x =
             target.x +
             Math.sin(animationTime * 0.003 + particle.wobble) * 0.34;
           y =
             target.y +
             Math.cos(animationTime * 0.0034 + particle.wobble) * 0.24;
-          alpha = lock * wave;
+          alpha = 0;
           radius =
             particle.writerSize *
             (1.06 +
@@ -624,7 +719,7 @@
             target.y +
             (centerY - target.y) * 0.15 * progress +
             Math.cos(animationTime * 0.008 + particle.wobble) * jitter;
-          alpha = 0.96 + progress * 0.04;
+          alpha = 0;
           radius = particle.writerSize * (1.18 + progress * 0.25);
           trailAllowed = false;
         } else if (phase === "burst") {
@@ -632,10 +727,13 @@
           const travel = easeOutCubic(progress);
           x = particle.burstStartX + particle.burstDX * travel;
           y = particle.burstStartY + particle.burstDY * travel;
-          alpha = Math.max(0.24, particle.burstStartAlpha * (1 - progress * 0.52));
+          alpha = Math.max(
+            0.34,
+            particle.burstStartAlpha * (1 - progress * 0.46)
+          );
           radius = Math.max(
             0.5,
-            particle.burstStartRadius * (1 - progress * 0.32)
+            particle.burstStartRadius * (1 - progress * 0.28)
           );
         } else if (phase === "recover") {
           const progress = easeInOutCubic(clamp(phaseElapsed / 1800));
