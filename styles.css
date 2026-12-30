@@ -157,6 +157,18 @@ button {
   will-change: transform;
 }
 
+.emblem-stage[data-particle-phase="converge"] .particle-halo,
+.emblem-stage[data-particle-phase="hold"] .particle-halo,
+.emblem-stage[data-particle-phase="charge"] .particle-halo,
+.emblem-stage[data-particle-phase="burst"] .particle-halo,
+.emblem-stage[data-particle-phase="recover"] .particle-halo {
+  z-index: 4;
+}
+
+.emblem-stage.is-flipping .particle-halo {
+  z-index: 1;
+}
+
 .ring-system {
   display: block;
   position: absolute;
@@ -226,15 +238,15 @@ button {
 }
 
 .emblem-stage[data-particle-phase="converge"] .badge-front {
-  opacity: .8;
+  opacity: .9;
 }
 
 .emblem-stage[data-particle-phase="hold"] .badge-front {
-  opacity: .74;
+  opacity: .84;
 }
 
 .emblem-stage[data-particle-phase="charge"] .badge-front {
-  opacity: .68;
+  opacity: .78;
   transition-duration: .2s;
 }
 

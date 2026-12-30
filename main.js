@@ -161,6 +161,7 @@
     const stage = emblemStage;
     if (!stage || reducedMotion || emblemBusy) return;
     emblemBusy = true;
+    stage.classList.add("is-flipping");
     window.clearTimeout(emblemOpenTimer);
     window.clearTimeout(emblemCloseTimer);
     stage.classList.remove("is-returning");
@@ -175,7 +176,7 @@
 
     emblemCloseTimer = window.setTimeout(() => {
       stage.classList.add("is-resetting");
-      stage.classList.remove("is-name", "is-returning");
+      stage.classList.remove("is-name", "is-returning", "is-flipping");
       stage.setAttribute("aria-pressed", "false");
       void stage.offsetWidth;
       window.requestAnimationFrame(() => {
@@ -380,6 +381,7 @@
       if (index >= patTargets.length) {
         particle.patIndex = -1;
         particle.target = null;
+        particle.writeSprite = null;
         return;
       }
       const target = patTargets[index];
@@ -389,7 +391,8 @@
       const distance = 72 + (index % 9) * 7 + ((index * 13) % 11);
       particle.patIndex = index;
       particle.target = target;
-      particle.writerSize = 0.56 + (index % 5) * 0.045;
+      particle.writerSize = 0.72 + (index % 5) * 0.05;
+      particle.writeSprite = haloSprites[index % 2];
       particle.burstDX = Math.cos(baseAngle) * distance;
       particle.burstDY = Math.sin(baseAngle) * distance;
       particle.curveSign = index % 2 === 0 ? 1 : -1;
@@ -439,6 +442,7 @@
         patIndex: -1,
         target: null,
         writerSize: 0.68,
+        writeSprite: null,
         burstDX: 0,
         burstDY: 0,
         curveSign: index % 2 === 0 ? 1 : -1,
@@ -494,6 +498,11 @@
     const animationTime = particleAnimationClock;
     const phase = PAT_PHASES[patPhaseIndex][0];
     const phaseElapsed = patPhaseElapsed;
+    const patVisiblePhase =
+      phase === "converge" ||
+      phase === "hold" ||
+      phase === "charge" ||
+      phase === "burst";
     const centerX = particleWidth * 0.5;
     const centerY = particleHeight * 0.5;
     const haloRadius = Math.min(particleWidth, particleHeight) * 0.5;
@@ -502,8 +511,8 @@
 
     if (phase === "burst" && haloFlashSprite) {
       const progress = clamp(phaseElapsed / 800);
-      const flashAlpha = Math.pow(1 - progress, 2) * 0.9;
-      const flashSize = particleWidth * (0.34 + progress * 1.08);
+      const flashAlpha = Math.pow(1 - progress, 1.65);
+      const flashSize = particleWidth * (0.42 + progress * 1.22);
       context.globalCompositeOperation = "source-over";
       context.globalAlpha = flashAlpha;
       context.drawImage(
@@ -514,9 +523,9 @@
         flashSize
       );
       context.globalCompositeOperation = "lighter";
-      context.globalAlpha = (1 - progress) * 0.68;
-      context.strokeStyle = "rgb(185,173,255)";
-      context.lineWidth = 2.6 * (1 - progress) + 0.5;
+      context.globalAlpha = (1 - progress) * 0.86;
+      context.strokeStyle = "rgb(205,196,255)";
+      context.lineWidth = 3.2 * (1 - progress) + 0.65;
       context.beginPath();
       context.arc(
         centerX,
@@ -558,6 +567,10 @@
       let trailAllowed =
         particle.trail && !reducedMotion && phase !== "hold" && phase !== "charge";
 
+      if (particle.patIndex < 0 && patVisiblePhase) {
+        alpha *= 0.42;
+      }
+
       if (particle.patIndex >= 0 && particle.target) {
         const target = particle.target;
         if (phase === "converge") {
@@ -575,13 +588,13 @@
             (0.78 + particle.size * 0.13);
           x = startX + dx * eased + (-dy / length) * arc;
           y = startY + dy * eased + (dx / length) * arc;
-          alpha = freeAlpha + (0.9 - freeAlpha) * eased;
+          alpha = freeAlpha + (1 - freeAlpha) * eased;
           radius += (particle.writerSize - radius) * eased;
         } else if (phase === "hold") {
           const lock = clamp(phaseElapsed / 320);
           const wave =
-            0.82 +
-            0.18 *
+            0.92 +
+            0.08 *
               Math.sin(
                 animationTime * 0.0065 -
                   target.x * 0.06 +
@@ -596,8 +609,8 @@
           alpha = lock * wave;
           radius =
             particle.writerSize *
-            (0.98 +
-              0.08 *
+            (1.06 +
+              0.06 *
                 Math.sin(animationTime * 0.0052 + particle.wobble * 0.7));
           trailAllowed = false;
         } else if (phase === "charge") {
@@ -611,18 +624,18 @@
             target.y +
             (centerY - target.y) * 0.15 * progress +
             Math.cos(animationTime * 0.008 + particle.wobble) * jitter;
-          alpha = 0.9 + progress * 0.1;
-          radius = particle.writerSize * (1 + progress * 0.18);
+          alpha = 0.96 + progress * 0.04;
+          radius = particle.writerSize * (1.18 + progress * 0.25);
           trailAllowed = false;
         } else if (phase === "burst") {
           const progress = clamp(phaseElapsed / 800);
           const travel = easeOutCubic(progress);
           x = particle.burstStartX + particle.burstDX * travel;
           y = particle.burstStartY + particle.burstDY * travel;
-          alpha = Math.max(0.18, particle.burstStartAlpha * (1 - progress * 0.66));
+          alpha = Math.max(0.24, particle.burstStartAlpha * (1 - progress * 0.52));
           radius = Math.max(
-            0.42,
-            particle.burstStartRadius * (1 - progress * 0.48)
+            0.5,
+            particle.burstStartRadius * (1 - progress * 0.32)
           );
         } else if (phase === "recover") {
           const progress = easeInOutCubic(clamp(phaseElapsed / 1800));
@@ -651,10 +664,14 @@
         context.stroke();
       }
 
-      const spriteSize = Math.max(4, radius * 11);
+      const writingVisual =
+        particle.patIndex >= 0 &&
+        particle.writeSprite &&
+        patVisiblePhase;
+      const spriteSize = Math.max(4, radius * (writingVisual ? 12.4 : 11));
       context.globalAlpha = alpha;
       context.drawImage(
-        particle.sprite,
+        writingVisual ? particle.writeSprite : particle.sprite,
         x - spriteSize * 0.5,
         y - spriteSize * 0.5,
         spriteSize,
