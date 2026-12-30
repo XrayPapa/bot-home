@@ -545,6 +545,10 @@ button {
   animation-play-state: paused;
 }
 
+.game-marquee:focus-within .game-track {
+  animation-play-state: paused;
+}
+
 .game-set {
   display: flex;
   flex-shrink: 0;

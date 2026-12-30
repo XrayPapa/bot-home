@@ -37,6 +37,7 @@
   let selectedGameKey = "";
   let gameDialogTrigger = null;
   let gameDialogCloseTimer = 0;
+  let restoreGameFocusOnClose = false;
   let particleFrame = 0;
   let particleLastTime = 0;
   let particleLastDraw = 0;
@@ -420,7 +421,7 @@
     gameTrack.classList.add("is-manual-pause");
   }
 
-  function openGameDialog(trigger) {
+  function openGameDialog(trigger, restoreFocusOnClose = false) {
     if (!gameDialog || !gameDialogTitle || !gameDialogConfirm || !trigger) return;
     const key = trigger.dataset.gameKey || "";
     if (!gameDeepLinks[key]) return;
@@ -428,6 +429,7 @@
     window.clearTimeout(gameDialogCloseTimer);
     selectedGameKey = key;
     gameDialogTrigger = trigger;
+    restoreGameFocusOnClose = restoreFocusOnClose;
     const name = trigger.textContent.trim();
     gameDialogTitle.textContent = `进入「${name}」？`;
     pauseGameTrack();
@@ -441,7 +443,7 @@
 
   function closeGameDialog(options = {}) {
     if (!gameDialog || gameDialog.hidden) return;
-    const { restoreFocus = true } = options;
+    const { restoreFocus = restoreGameFocusOnClose } = options;
     const triggerKey = selectedGameKey;
     gameDialog.classList.remove("is-open");
     document.body.classList.remove("is-game-dialog-open");
@@ -451,6 +453,7 @@
       gameDialog.hidden = true;
       selectedGameKey = "";
       gameDialogTrigger = null;
+      restoreGameFocusOnClose = false;
       if (restoreFocus && triggerKey) {
         const original = Array.from(
           gameTrack.querySelectorAll(".game-set:first-child .game-link")
@@ -497,11 +500,10 @@
     gameTrack.appendChild(duplicateSet);
 
     gameTrack.addEventListener("pointerdown", pauseGameTrack);
-    gameTrack.addEventListener("focusin", pauseGameTrack);
     gameTrack.addEventListener("click", (event) => {
       const trigger = event.target.closest(".game-link");
       if (!trigger) return;
-      openGameDialog(trigger);
+      openGameDialog(trigger, event.detail === 0);
     });
 
     const updateDistance = () => {
