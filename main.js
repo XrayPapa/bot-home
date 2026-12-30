@@ -10,11 +10,33 @@
   const emblemStage = document.getElementById("emblemStage");
   const particleHalo = document.getElementById("particleHalo");
   const gameTrack = document.getElementById("gameTrack");
+  const gameDialog = document.getElementById("gameDialog");
+  const gameDialogTitle = document.getElementById("gameDialogTitle");
+  const gameDialogConfirm = document.getElementById("gameDialogConfirm");
   const contactLinks = Array.from(document.querySelectorAll("[data-contact]"));
+
+  const gameDeepLinks = {
+    bounty: "g_bounty",
+    niumiu: "g_niumiu",
+    cp: "g_cp",
+    court: "g_court",
+    prison: "g_prison",
+    puppy: "g_puppy",
+    jbti: "g_jbti",
+    shudong: "g_shudong",
+    sush: "g_sush",
+    roll: "g_roll",
+    rollpvp: "g_rollpvp",
+    jielong: "g_jielong",
+    dang: "g_dang",
+  };
 
   let emblemBusy = false;
   let emblemOpenTimer = 0;
   let emblemCloseTimer = 0;
+  let selectedGameKey = "";
+  let gameDialogTrigger = null;
+  let gameDialogCloseTimer = 0;
   let particleFrame = 0;
   let particleLastTime = 0;
   let particleLastDraw = 0;
@@ -386,13 +408,101 @@
     restart();
   }
 
+  function getGameButton(key) {
+    if (!gameTrack) return null;
+    return Array.from(gameTrack.querySelectorAll(".game-link")).find(
+      (button) => button.dataset.gameKey === key
+    );
+  }
+
+  function pauseGameTrack() {
+    if (!gameTrack) return;
+    gameTrack.classList.add("is-manual-pause");
+  }
+
+  function openGameDialog(trigger) {
+    if (!gameDialog || !gameDialogTitle || !gameDialogConfirm || !trigger) return;
+    const key = trigger.dataset.gameKey || "";
+    if (!gameDeepLinks[key]) return;
+
+    window.clearTimeout(gameDialogCloseTimer);
+    selectedGameKey = key;
+    gameDialogTrigger = trigger;
+    const name = trigger.textContent.trim();
+    gameDialogTitle.textContent = `进入「${name}」？`;
+    pauseGameTrack();
+    gameDialog.hidden = false;
+    document.body.classList.add("is-game-dialog-open");
+    window.requestAnimationFrame(() => {
+      gameDialog.classList.add("is-open");
+      gameDialogConfirm.focus();
+    });
+  }
+
+  function closeGameDialog(options = {}) {
+    if (!gameDialog || gameDialog.hidden) return;
+    const { restoreFocus = true } = options;
+    const triggerKey = selectedGameKey;
+    gameDialog.classList.remove("is-open");
+    document.body.classList.remove("is-game-dialog-open");
+    if (gameTrack) gameTrack.classList.remove("is-manual-pause");
+    window.clearTimeout(gameDialogCloseTimer);
+    gameDialogCloseTimer = window.setTimeout(() => {
+      gameDialog.hidden = true;
+      selectedGameKey = "";
+      gameDialogTrigger = null;
+      if (restoreFocus && triggerKey) {
+        const original = Array.from(
+          gameTrack.querySelectorAll(".game-set:first-child .game-link")
+        ).find((button) => button.dataset.gameKey === triggerKey);
+        if (original) original.focus({ preventScroll: true });
+      }
+    }, 210);
+  }
+
+  function openSelectedGame() {
+    const payload = gameDeepLinks[selectedGameKey];
+    if (!payload) return;
+    const url = `https://t.me/XrayPapaGame_bot?start=${payload}`;
+    closeGameDialog({ restoreFocus: false });
+    if (inTelegram && tg && typeof tg.openTelegramLink === "function") {
+      tg.openTelegramLink(url);
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function initializeGameDialog() {
+    if (!gameDialog || !gameDialogConfirm) return;
+    gameDialog.querySelectorAll("[data-game-dialog-close]").forEach((element) => {
+      element.addEventListener("click", () => closeGameDialog());
+    });
+    gameDialogConfirm.addEventListener("click", openSelectedGame);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !gameDialog.hidden) {
+        closeGameDialog();
+      }
+    });
+  }
+
   function initializeGameTrack() {
     if (!gameTrack) return;
     const firstSet = gameTrack.querySelector(".game-set");
     if (!firstSet) return;
     const duplicateSet = firstSet.cloneNode(true);
     duplicateSet.setAttribute("aria-hidden", "true");
+    duplicateSet.querySelectorAll("button").forEach((button) => {
+      button.tabIndex = -1;
+    });
     gameTrack.appendChild(duplicateSet);
+
+    gameTrack.addEventListener("pointerdown", pauseGameTrack);
+    gameTrack.addEventListener("focusin", pauseGameTrack);
+    gameTrack.addEventListener("click", (event) => {
+      const trigger = event.target.closest(".game-link");
+      if (!trigger) return;
+      openGameDialog(trigger);
+    });
 
     const updateDistance = () => {
       const distance = firstSet.getBoundingClientRect().width;
@@ -400,15 +510,14 @@
     };
     const begin = () => {
       updateDistance();
-      window.requestAnimationFrame(() => {
+      if (!gameTrack.classList.contains("is-ready")) {
         gameTrack.classList.add("is-ready");
-      });
+      }
     };
 
+    begin();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(begin);
-    } else {
-      begin();
+      document.fonts.ready.then(updateDistance);
     }
 
     if ("ResizeObserver" in window) {
@@ -435,6 +544,7 @@
   initializeTelegram();
   initializeContacts();
   initializeGameTrack();
+  initializeGameDialog();
   startParticleHalo();
   if (emblemStage) {
     emblemStage.addEventListener("click", turnEmblemOnce);

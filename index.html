@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div class="ambient" aria-hidden="true">
@@ -95,12 +95,25 @@
                   <stop offset=".82" stop-color="rgba(0,0,0,.35)"/>
                   <stop offset="1" stop-color="rgba(255,255,255,.11)"/>
                 </linearGradient>
-                <linearGradient id="pressedStar" x1=".1" y1="0" x2=".9" y2="1">
-                  <stop offset="0" stop-color="#fff"/>
-                  <stop offset=".3" stop-color="#eef1f5"/>
-                  <stop offset=".58" stop-color="#a8afba"/>
-                  <stop offset=".82" stop-color="#f5f6f8"/>
-                  <stop offset="1" stop-color="#8c949f"/>
+                <linearGradient id="themeRim" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#aaa0ff" stop-opacity=".2"/>
+                  <stop offset=".34" stop-color="#a996ff" stop-opacity=".92"/>
+                  <stop offset=".64" stop-color="#67cfff" stop-opacity=".76"/>
+                  <stop offset="1" stop-color="#8e78ff" stop-opacity=".16"/>
+                </linearGradient>
+                <linearGradient id="cutEdge" x1=".1" y1="0" x2=".9" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".54"/>
+                  <stop offset=".26" stop-color="#9f90ff" stop-opacity=".36"/>
+                  <stop offset=".56" stop-color="#11131a" stop-opacity=".9"/>
+                  <stop offset=".8" stop-color="#5fafff" stop-opacity=".28"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity=".24"/>
+                </linearGradient>
+                <linearGradient id="starSweep" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#8e78ff" stop-opacity="0"/>
+                  <stop offset=".3" stop-color="#9d8aff" stop-opacity=".36"/>
+                  <stop offset=".5" stop-color="#fff" stop-opacity=".88"/>
+                  <stop offset=".7" stop-color="#68cfff" stop-opacity=".48"/>
+                  <stop offset="1" stop-color="#68cfff" stop-opacity="0"/>
                 </linearGradient>
                 <pattern id="brushed" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(19)">
                   <path d="M0 1H9 M0 4.5H9 M0 8H9" stroke="rgba(255,255,255,.075)" stroke-width=".55" fill="none"/>
@@ -111,6 +124,9 @@
                   <circle cx="260" cy="260" r="116" fill="#fff"/>
                   <path d="M260 164 L283.5 227.6 L351.3 230.3 L298 272.4 L316.4 337.7 L260 300 L203.6 337.7 L222 272.4 L168.7 230.3 L236.5 227.6 Z" fill="#000"/>
                 </mask>
+                <clipPath id="starClip">
+                  <path d="M260 164 L283.5 227.6 L351.3 230.3 L298 272.4 L316.4 337.7 L260 300 L203.6 337.7 L222 272.4 L168.7 230.3 L236.5 227.6 Z"/>
+                </clipPath>
                 <filter id="coinShadow" x="-50%" y="-50%" width="200%" height="200%">
                   <feDropShadow dx="0" dy="20" stdDeviation="18" flood-color="#02030b" flood-opacity=".68"/>
                   <feDropShadow dx="0" dy="0" stdDeviation="16" flood-color="#6758ff" flood-opacity=".28"/>
@@ -120,6 +136,7 @@
               <g filter="url(#coinShadow)">
                 <circle cx="260" cy="260" r="145" fill="rgba(3,4,10,.72)"/>
                 <circle cx="260" cy="260" r="141" fill="url(#silverBase)" stroke="url(#silverRim)" stroke-width="4"/>
+                <circle cx="260" cy="260" r="140" fill="none" stroke="url(#themeRim)" stroke-width="2" opacity=".56"/>
                 <circle cx="260" cy="260" r="132" fill="none" stroke="rgba(30,34,43,.55)" stroke-width="3"/>
                 <circle cx="260" cy="260" r="126" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.2"/>
 
@@ -132,18 +149,14 @@
                 <circle cx="260" cy="260" r="116" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="1.4"/>
                 <path
                   d="M260 164 L283.5 227.6 L351.3 230.3 L298 272.4 L316.4 337.7 L260 300 L203.6 337.7 L222 272.4 L168.7 230.3 L236.5 227.6 Z"
-                  fill="url(#pressedStar)"
-                  fill-opacity=".36"
-                  stroke="#050608"
-                  stroke-width="3.2"
-                  stroke-linejoin="round"/>
-                <path
-                  d="M260 173 L280.2 226.7 L337.2 229 L292.6 263.7 L307.7 318.2 L260 286.2 L212.3 318.2 L227.4 263.7 L182.8 229 L239.8 226.7 Z"
                   fill="none"
-                  stroke="rgba(255,255,255,.68)"
-                  stroke-width="1"
-                  stroke-linejoin="round"
-                  opacity=".65"/>
+                  stroke="url(#cutEdge)"
+                  stroke-width="2.4"
+                  stroke-linejoin="round"/>
+                <g clip-path="url(#starClip)">
+                  <rect class="star-light-sweep" x="112" y="140" width="118" height="240" fill="url(#starSweep)"/>
+                </g>
+                <circle class="rim-energy" cx="260" cy="260" r="140" fill="none" stroke="url(#themeRim)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="92 788" opacity=".76"/>
               </g>
             </svg>
           </span>
@@ -225,19 +238,19 @@
       <div class="game-marquee">
         <div class="game-track" id="gameTrack">
           <div class="game-set">
-            <span>赏金公会</span>
-            <span>牛牛的自我救赎</span>
-            <span>高潮彩票</span>
-            <span>羞耻法庭</span>
-            <span>囚徒困境</span>
-            <span>狗姿认证</span>
-            <span>性癖鉴定</span>
-            <span>骚狗树洞</span>
-            <span>速射竞技</span>
-            <span>骰子游戏</span>
-            <span>骰子对战</span>
-            <span>任务接龙</span>
-            <span>骚狗档案</span>
+            <button class="game-link" type="button" data-game-key="bounty">赏金公会</button>
+            <button class="game-link" type="button" data-game-key="niumiu">牛牛的自我救赎</button>
+            <button class="game-link" type="button" data-game-key="cp">高潮彩票</button>
+            <button class="game-link" type="button" data-game-key="court">羞耻法庭</button>
+            <button class="game-link" type="button" data-game-key="prison">囚徒困境</button>
+            <button class="game-link" type="button" data-game-key="puppy">狗姿认证</button>
+            <button class="game-link" type="button" data-game-key="jbti">性癖鉴定</button>
+            <button class="game-link" type="button" data-game-key="shudong">骚狗树洞</button>
+            <button class="game-link" type="button" data-game-key="sush">速射竞技</button>
+            <button class="game-link" type="button" data-game-key="roll">骰子游戏</button>
+            <button class="game-link" type="button" data-game-key="rollpvp">骰子对战</button>
+            <button class="game-link" type="button" data-game-key="jielong">任务接龙</button>
+            <button class="game-link" type="button" data-game-key="dang">骚狗档案</button>
           </div>
         </div>
       </div>
@@ -284,6 +297,19 @@
     </footer>
   </main>
 
-  <script src="main.js?v=6"></script>
+  <div class="game-dialog-layer" id="gameDialog" hidden>
+    <div class="game-dialog-backdrop" data-game-dialog-close></div>
+    <section class="game-dialog" role="dialog" aria-modal="true" aria-labelledby="gameDialogTitle" aria-describedby="gameDialogText">
+      <span class="game-dialog-kicker">快速进入</span>
+      <h2 id="gameDialogTitle">进入游戏？</h2>
+      <p id="gameDialogText">确认后会打开 @XrayPapaGame_bot。Bot 会继续检查你的注册状态、等级、封禁状态和游戏开放状态。</p>
+      <div class="game-dialog-actions">
+        <button class="game-dialog-button game-dialog-cancel" type="button" data-game-dialog-close>取消</button>
+        <button class="game-dialog-button game-dialog-confirm" id="gameDialogConfirm" type="button">打开 Bot</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="main.js?v=7"></script>
 </body>
 </html>

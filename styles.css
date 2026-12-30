@@ -230,6 +230,22 @@ button {
   overflow: visible;
 }
 
+.star-light-sweep,
+.rim-energy {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.star-light-sweep {
+  opacity: 0;
+  animation: starLightSweep 9.5s ease-in-out 1.8s infinite;
+}
+
+.rim-energy {
+  animation: rimEnergy 13s linear infinite;
+}
+
 .badge-back {
   display: flex;
   inset: 15.5%;
@@ -439,19 +455,14 @@ button {
 }
 
 .x-icon {
-  width: 26px;
-  height: 26px;
-  flex-basis: 26px;
-  margin-block: 2px;
-  background: #f3f3f3;
-  color: #050505;
-  box-shadow: 0 4px 11px rgba(0, 0, 0, .2);
+  background: linear-gradient(145deg, rgba(137, 108, 255, .22), rgba(77, 98, 255, .09));
+  color: #eceaff;
 }
 
 .x-icon svg {
-  width: 12px;
-  height: 12px;
-  fill: #050505;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
 
 .contact-copy {
@@ -529,7 +540,8 @@ button {
   animation: gameDrift 38s linear infinite;
 }
 
-.game-track.is-offscreen {
+.game-track.is-offscreen,
+.game-track.is-manual-pause {
   animation-play-state: paused;
 }
 
@@ -540,16 +552,21 @@ button {
   padding-right: 22px;
 }
 
-.game-set span {
+.game-link {
+  appearance: none;
   position: relative;
-  padding-right: 22px;
+  margin: -14px 0;
+  padding: 14px 22px 14px 0;
+  border: 0;
+  background: none;
   color: #c7cde6;
-  font-size: 13px;
-  font-weight: 650;
+  font: 650 13px/1.5 var(--font-sans);
   white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease, text-shadow .18s ease;
 }
 
-.game-set span::after {
+.game-link::after {
   position: absolute;
   top: 50%;
   right: 8px;
@@ -560,6 +577,20 @@ button {
   background: #8f7aff;
   box-shadow: 0 0 7px rgba(143, 122, 255, .65);
   transform: translateY(-50%);
+}
+
+.game-link:hover,
+.game-link:focus-visible,
+.game-link:active {
+  color: #fff;
+  outline: none;
+  text-shadow: 0 0 12px rgba(145, 123, 255, .72);
+}
+
+.game-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: rgba(174, 157, 255, .78);
+  text-underline-offset: 5px;
 }
 
 /* 永恒者 PAT */
@@ -812,6 +843,136 @@ button {
   outline: none;
   filter: drop-shadow(0 7px 18px rgba(104, 90, 255, .42));
   transform: translateY(-1px);
+}
+
+/* 游戏快速入口弹窗 */
+
+body.is-game-dialog-open {
+  overflow: hidden;
+}
+
+.game-dialog-layer {
+  display: grid;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  align-items: end;
+  justify-items: center;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.game-dialog-layer[hidden] {
+  display: none;
+}
+
+.game-dialog-layer.is-open {
+  opacity: 1;
+}
+
+.game-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 13, .74);
+}
+
+.game-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  padding: 20px 18px max(18px, var(--app-safe-bottom), env(safe-area-inset-bottom, 0px));
+  border: 1px solid rgba(204, 202, 255, .22);
+  border-bottom: 0;
+  border-radius: 25px 25px 0 0;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(129, 103, 255, .2), transparent 38%),
+    linear-gradient(155deg, rgba(20, 24, 58, .98), rgba(8, 11, 29, .99));
+  box-shadow: 0 -22px 60px rgba(0, 0, 12, .5), inset 0 1px rgba(255, 255, 255, .1);
+  transform: translateY(24px);
+  transition: transform .24s cubic-bezier(.2, .75, .2, 1);
+}
+
+.game-dialog-layer.is-open .game-dialog {
+  transform: translateY(0);
+}
+
+.game-dialog-kicker {
+  color: #a596ff;
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: .09em;
+}
+
+.game-dialog h2 {
+  margin: 7px 0 0;
+  color: #fbfaff;
+  font: 740 22px/1.25 var(--font-display);
+  letter-spacing: -.03em;
+}
+
+.game-dialog p {
+  margin: 10px 0 0;
+  color: #aeb6d4;
+  font-size: 12px;
+  line-height: 1.72;
+}
+
+.game-dialog-actions {
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.game-dialog-button {
+  min-height: 44px;
+  border: 1px solid rgba(190, 204, 255, .19);
+  border-radius: 13px;
+  font: 700 12px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.game-dialog-button:focus-visible {
+  outline: 2px solid rgba(185, 170, 255, .75);
+  outline-offset: 2px;
+}
+
+.game-dialog-cancel {
+  background: rgba(255, 255, 255, .04);
+  color: #b8bfda;
+}
+
+.game-dialog-confirm {
+  border-color: rgba(194, 181, 255, .45);
+  background: linear-gradient(135deg, #765eff, #5385ff);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .2), 0 10px 26px rgba(68, 66, 209, .25);
+  color: #fff;
+}
+
+.game-dialog-button:hover {
+  border-color: rgba(222, 216, 255, .52);
+}
+
+@keyframes starLightSweep {
+  0%, 70%, 100% {
+    opacity: 0;
+    transform: translateX(-158px);
+  }
+  76% {
+    opacity: .82;
+  }
+  87% {
+    opacity: .58;
+    transform: translateX(312px);
+  }
+  91% {
+    opacity: 0;
+    transform: translateX(330px);
+  }
+}
+
+@keyframes rimEnergy {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes ringCW {
