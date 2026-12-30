@@ -221,6 +221,26 @@ button {
   display: grid;
   place-items: center;
   filter: drop-shadow(0 20px 24px rgba(0, 0, 9, .58));
+  opacity: 1;
+  transition: opacity .35s ease;
+}
+
+.emblem-stage[data-particle-phase="converge"] .badge-front {
+  opacity: .8;
+}
+
+.emblem-stage[data-particle-phase="hold"] .badge-front {
+  opacity: .74;
+}
+
+.emblem-stage[data-particle-phase="charge"] .badge-front {
+  opacity: .68;
+  transition-duration: .2s;
+}
+
+.emblem-stage[data-particle-phase="burst"] .badge-front {
+  opacity: 1;
+  transition-duration: .08s;
 }
 
 .pat-core {

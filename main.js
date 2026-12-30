@@ -48,6 +48,21 @@
   let particleContext = null;
   let haloParticles = [];
   let haloSprites = [];
+  let haloFlashSprite = null;
+  let patTargets = [];
+  let particleAnimationClock = 0;
+  let patPhaseIndex = 0;
+  let patPhaseElapsed = 0;
+
+  const PAT_PARTICLE_COUNT = 64;
+  const PAT_PHASES = [
+    ["free", 6000],
+    ["converge", 1600],
+    ["hold", 3000],
+    ["charge", 450],
+    ["burst", 800],
+    ["recover", 1800],
+  ];
 
   function insetValue(source, side) {
     const value = source && Number(source[side]);
@@ -206,6 +221,184 @@
     return sprite;
   }
 
+  function createHaloFlashSprite() {
+    const sprite = document.createElement("canvas");
+    sprite.width = 160;
+    sprite.height = 160;
+    const context = sprite.getContext("2d");
+    const glow = context.createRadialGradient(80, 80, 0, 80, 80, 80);
+    glow.addColorStop(0, "rgba(255,255,255,.96)");
+    glow.addColorStop(0.12, "rgba(225,218,255,.78)");
+    glow.addColorStop(0.3, "rgba(143,120,255,.42)");
+    glow.addColorStop(0.58, "rgba(75,164,255,.16)");
+    glow.addColorStop(1, "rgba(75,164,255,0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, 160, 160);
+    return sprite;
+  }
+
+  function clamp(value, minimum = 0, maximum = 1) {
+    return Math.max(minimum, Math.min(maximum, value));
+  }
+
+  function easeInOutCubic(value) {
+    return value < 0.5
+      ? 4 * value * value * value
+      : 1 - Math.pow(-2 * value + 2, 3) / 2;
+  }
+
+  function easeOutCubic(value) {
+    return 1 - Math.pow(1 - value, 3);
+  }
+
+  function resetPatCycle() {
+    patPhaseIndex = 0;
+    patPhaseElapsed = 0;
+    particleAnimationClock = 0;
+    if (emblemStage) emblemStage.dataset.particlePhase = "free";
+    haloParticles.forEach((particle) => {
+      particle.currentX = null;
+      particle.currentY = null;
+      particle.currentAlpha = 0;
+      particle.currentRadius = 0;
+      particle.previousX = null;
+      particle.previousY = null;
+    });
+  }
+
+  function enterPatPhase(index) {
+    patPhaseIndex = index;
+    patPhaseElapsed = 0;
+    const phase = PAT_PHASES[index][0];
+    if (emblemStage) emblemStage.dataset.particlePhase = phase;
+
+    if (phase === "converge") {
+      haloParticles.forEach((particle) => {
+        particle.transitionStartX =
+          particle.currentX ?? particle.previousX ?? particleWidth * 0.5;
+        particle.transitionStartY =
+          particle.currentY ?? particle.previousY ?? particleHeight * 0.5;
+      });
+    } else if (phase === "burst") {
+      haloParticles.forEach((particle) => {
+        particle.burstStartX = particle.currentX ?? particleWidth * 0.5;
+        particle.burstStartY = particle.currentY ?? particleHeight * 0.5;
+        particle.burstStartAlpha = particle.currentAlpha || 0.9;
+        particle.burstStartRadius = particle.currentRadius || 0.8;
+      });
+    } else if (phase === "recover") {
+      haloParticles.forEach((particle) => {
+        particle.recoverStartX = particle.currentX ?? particleWidth * 0.5;
+        particle.recoverStartY = particle.currentY ?? particleHeight * 0.5;
+        particle.recoverStartAlpha = particle.currentAlpha || 0.4;
+        particle.recoverStartRadius = particle.currentRadius || 0.75;
+      });
+    }
+  }
+
+  function advancePatCycle(deltaMs) {
+    patPhaseElapsed += deltaMs;
+    let duration = PAT_PHASES[patPhaseIndex][1];
+    while (patPhaseElapsed >= duration) {
+      patPhaseElapsed -= duration;
+      const nextIndex = (patPhaseIndex + 1) % PAT_PHASES.length;
+      enterPatPhase(nextIndex);
+      duration = PAT_PHASES[nextIndex][1];
+    }
+  }
+
+  function createPatTargets() {
+    const centerX = particleWidth * 0.5;
+    const centerY = particleHeight * 0.5;
+    const fontSize = Math.max(
+      22,
+      Math.round(Math.min(particleWidth, particleHeight) * 0.095)
+    );
+    const sampleWidth = Math.max(100, Math.round(particleWidth * 0.62));
+    const sampleHeight = Math.round(fontSize * 1.9);
+    const sample = document.createElement("canvas");
+    sample.width = sampleWidth;
+    sample.height = sampleHeight;
+    const context = sample.getContext("2d", { willReadFrequently: true });
+    context.clearRect(0, 0, sampleWidth, sampleHeight);
+    context.font = `900 ${fontSize}px Arial, "Arial Black", sans-serif`;
+    context.fillStyle = "#fff";
+    context.textBaseline = "middle";
+    context.textAlign = "left";
+
+    const letters = ["P", "A", "T"];
+    const gap = Math.max(2, Math.round(fontSize * 0.075));
+    const widths = letters.map((letter) => context.measureText(letter).width);
+    const totalWidth =
+      widths.reduce((sum, width) => sum + width, 0) + gap * (letters.length - 1);
+    let drawX = Math.round((sampleWidth - totalWidth) * 0.5);
+    const drawY = Math.round(sampleHeight * 0.52);
+    letters.forEach((letter, index) => {
+      context.fillText(letter, drawX, drawY);
+      drawX += widths[index] + gap;
+    });
+
+    const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
+    let step = 3;
+    let points = [];
+    while (step >= 1) {
+      points = [];
+      for (let y = 2; y < sampleHeight; y += step) {
+        for (let x = 1; x < sampleWidth; x += step) {
+          if (pixels[(y * sampleWidth + x) * 4 + 3] > 128) {
+            points.push({ x, y });
+          }
+        }
+      }
+      if (points.length >= PAT_PARTICLE_COUNT + 16) break;
+      step -= 1;
+    }
+
+    const selected = [];
+    if (points.length >= PAT_PARTICLE_COUNT) {
+      for (let index = 0; index < PAT_PARTICLE_COUNT; index += 1) {
+        const sourceIndex = Math.floor(
+          (index * points.length) / PAT_PARTICLE_COUNT
+        );
+        const point = points[sourceIndex];
+        selected.push({
+          x: centerX + point.x - sampleWidth * 0.5,
+          y: centerY + point.y - sampleHeight * 0.5,
+        });
+      }
+    } else {
+      points.forEach((point) => {
+        selected.push({
+          x: centerX + point.x - sampleWidth * 0.5,
+          y: centerY + point.y - sampleHeight * 0.5,
+        });
+      });
+    }
+    patTargets = selected;
+
+    haloParticles.forEach((particle, index) => {
+      if (index >= patTargets.length) {
+        particle.patIndex = -1;
+        particle.target = null;
+        return;
+      }
+      const target = patTargets[index];
+      const baseAngle =
+        Math.atan2(target.y - centerY, target.x - centerX) +
+        ((index % 7) - 3) * 0.055;
+      const distance = 72 + (index % 9) * 7 + ((index * 13) % 11);
+      particle.patIndex = index;
+      particle.target = target;
+      particle.writerSize = 0.56 + (index % 5) * 0.045;
+      particle.burstDX = Math.cos(baseAngle) * distance;
+      particle.burstDY = Math.sin(baseAngle) * distance;
+      particle.curveSign = index % 2 === 0 ? 1 : -1;
+    });
+    if (emblemStage) {
+      emblemStage.dataset.patParticles = String(patTargets.length);
+    }
+  }
+
   function createHaloParticles() {
     const count = reducedMotion ? 66 : 90;
     const palette = [
@@ -243,6 +436,26 @@
         lineColor: `rgb(${red},${green},${blue})`,
         star,
         trail: star || index % 2 === 0,
+        patIndex: -1,
+        target: null,
+        writerSize: 0.68,
+        burstDX: 0,
+        burstDY: 0,
+        curveSign: index % 2 === 0 ? 1 : -1,
+        currentX: null,
+        currentY: null,
+        currentAlpha: 0,
+        currentRadius: 0,
+        transitionStartX: null,
+        transitionStartY: null,
+        burstStartX: null,
+        burstStartY: null,
+        burstStartAlpha: 0,
+        burstStartRadius: 0,
+        recoverStartX: null,
+        recoverStartY: null,
+        recoverStartAlpha: 0,
+        recoverStartRadius: 0,
         previousX: null,
         previousY: null,
       };
@@ -261,30 +474,70 @@
       alpha: true,
       desynchronized: true,
     });
-    haloParticles.forEach((particle) => {
-      particle.previousX = null;
-      particle.previousY = null;
-    });
+    if (!haloFlashSprite) haloFlashSprite = createHaloFlashSprite();
+    createPatTargets();
+    resetPatCycle();
   }
 
-  function drawParticleHalo(time, deltaSeconds) {
+  function drawParticleHalo(_time, deltaSeconds) {
     if (!particleHalo || !particleContext) return;
     const context = particleContext;
     if (!particleWidth || !particleHeight) return;
+    const advancing =
+      deltaSeconds > 0 && !reducedMotion && !emblemBusy;
+    if (advancing) {
+      const deltaMs = deltaSeconds * 1000;
+      particleAnimationClock += deltaMs;
+      advancePatCycle(deltaMs);
+    }
+
+    const animationTime = particleAnimationClock;
+    const phase = PAT_PHASES[patPhaseIndex][0];
+    const phaseElapsed = patPhaseElapsed;
     const centerX = particleWidth * 0.5;
     const centerY = particleHeight * 0.5;
     const haloRadius = Math.min(particleWidth, particleHeight) * 0.5;
     context.setTransform(particleDpr, 0, 0, particleDpr, 0, 0);
     context.clearRect(0, 0, particleWidth, particleHeight);
+
+    if (phase === "burst" && haloFlashSprite) {
+      const progress = clamp(phaseElapsed / 800);
+      const flashAlpha = Math.pow(1 - progress, 2) * 0.9;
+      const flashSize = particleWidth * (0.34 + progress * 1.08);
+      context.globalCompositeOperation = "source-over";
+      context.globalAlpha = flashAlpha;
+      context.drawImage(
+        haloFlashSprite,
+        centerX - flashSize * 0.5,
+        centerY - flashSize * 0.5,
+        flashSize,
+        flashSize
+      );
+      context.globalCompositeOperation = "lighter";
+      context.globalAlpha = (1 - progress) * 0.68;
+      context.strokeStyle = "rgb(185,173,255)";
+      context.lineWidth = 2.6 * (1 - progress) + 0.5;
+      context.beginPath();
+      context.arc(
+        centerX,
+        centerY,
+        haloRadius * (0.2 + easeOutCubic(progress) * 0.94),
+        0,
+        Math.PI * 2
+      );
+      context.stroke();
+    }
+
     context.globalCompositeOperation = "lighter";
 
     for (const particle of haloParticles) {
-      if (!reducedMotion) {
+      if (advancing) {
         particle.angle += particle.speed * deltaSeconds;
       }
       const pulseRadius =
         haloRadius *
-        (particle.radius + Math.sin(time * 0.00065 + particle.wobble) * 0.008);
+        (particle.radius +
+          Math.sin(animationTime * 0.00065 + particle.wobble) * 0.008);
       const orbitX = Math.cos(particle.angle) * pulseRadius;
       const orbitZ = Math.sin(particle.angle) * pulseRadius;
       const cosTilt = Math.cos(particle.tilt);
@@ -292,13 +545,103 @@
       const depth = orbitZ * cosTilt;
       const projectedY = orbitZ * sinTilt + particle.vertical;
       const perspective = 430 / (430 - depth);
-      const x = centerX + orbitX * perspective;
-      const y = centerY + projectedY * perspective;
+      const freeX = centerX + orbitX * perspective;
+      const freeY = centerY + projectedY * perspective;
       const depthLight = Math.max(0.28, Math.min(1, 0.58 + (depth / haloRadius) * 0.62));
-      const alpha = particle.alpha * depthLight;
-      const radius = particle.size * perspective * (0.9 + depthLight * 0.16);
+      const freeAlpha = particle.alpha * depthLight;
+      const freeRadius =
+        particle.size * perspective * (0.9 + depthLight * 0.16);
+      let x = freeX;
+      let y = freeY;
+      let alpha = freeAlpha;
+      let radius = freeRadius;
+      let trailAllowed =
+        particle.trail && !reducedMotion && phase !== "hold" && phase !== "charge";
 
-      if (particle.trail && particle.previousX !== null && !reducedMotion) {
+      if (particle.patIndex >= 0 && particle.target) {
+        const target = particle.target;
+        if (phase === "converge") {
+          const progress = clamp(phaseElapsed / 1600);
+          const eased = easeInOutCubic(progress);
+          const startX = particle.transitionStartX ?? freeX;
+          const startY = particle.transitionStartY ?? freeY;
+          const dx = target.x - startX;
+          const dy = target.y - startY;
+          const length = Math.hypot(dx, dy) || 1;
+          const arc =
+            Math.sin(Math.PI * progress) *
+            particle.curveSign *
+            Math.min(22, length * 0.16) *
+            (0.78 + particle.size * 0.13);
+          x = startX + dx * eased + (-dy / length) * arc;
+          y = startY + dy * eased + (dx / length) * arc;
+          alpha = freeAlpha + (0.9 - freeAlpha) * eased;
+          radius += (particle.writerSize - radius) * eased;
+        } else if (phase === "hold") {
+          const lock = clamp(phaseElapsed / 320);
+          const wave =
+            0.82 +
+            0.18 *
+              Math.sin(
+                animationTime * 0.0065 -
+                  target.x * 0.06 +
+                  particle.patIndex * 0.025
+              );
+          x =
+            target.x +
+            Math.sin(animationTime * 0.003 + particle.wobble) * 0.34;
+          y =
+            target.y +
+            Math.cos(animationTime * 0.0034 + particle.wobble) * 0.24;
+          alpha = lock * wave;
+          radius =
+            particle.writerSize *
+            (0.98 +
+              0.08 *
+                Math.sin(animationTime * 0.0052 + particle.wobble * 0.7));
+          trailAllowed = false;
+        } else if (phase === "charge") {
+          const progress = easeInOutCubic(clamp(phaseElapsed / 450));
+          const jitter = (1 - progress) * 0.32;
+          x =
+            target.x +
+            (centerX - target.x) * 0.15 * progress +
+            Math.sin(animationTime * 0.009 + particle.wobble) * jitter;
+          y =
+            target.y +
+            (centerY - target.y) * 0.15 * progress +
+            Math.cos(animationTime * 0.008 + particle.wobble) * jitter;
+          alpha = 0.9 + progress * 0.1;
+          radius = particle.writerSize * (1 + progress * 0.18);
+          trailAllowed = false;
+        } else if (phase === "burst") {
+          const progress = clamp(phaseElapsed / 800);
+          const travel = easeOutCubic(progress);
+          x = particle.burstStartX + particle.burstDX * travel;
+          y = particle.burstStartY + particle.burstDY * travel;
+          alpha = Math.max(0.18, particle.burstStartAlpha * (1 - progress * 0.66));
+          radius = Math.max(
+            0.42,
+            particle.burstStartRadius * (1 - progress * 0.48)
+          );
+        } else if (phase === "recover") {
+          const progress = easeInOutCubic(clamp(phaseElapsed / 1800));
+          x =
+            particle.recoverStartX +
+            (freeX - particle.recoverStartX) * progress;
+          y =
+            particle.recoverStartY +
+            (freeY - particle.recoverStartY) * progress;
+          alpha =
+            particle.recoverStartAlpha +
+            (freeAlpha - particle.recoverStartAlpha) * progress;
+          radius =
+            particle.recoverStartRadius +
+            (freeRadius - particle.recoverStartRadius) * progress;
+        }
+      }
+
+      if (trailAllowed && particle.previousX !== null) {
         context.beginPath();
         context.moveTo(particle.previousX, particle.previousY);
         context.lineTo(x, y);
@@ -318,7 +661,11 @@
         spriteSize
       );
 
-      if (particle.star && depthLight > 0.58) {
+      if (
+        particle.star &&
+        depthLight > 0.58 &&
+        (phase === "free" || phase === "recover")
+      ) {
         const streak = radius * (3.2 + depthLight);
         context.beginPath();
         context.moveTo(x - streak, y);
@@ -331,6 +678,10 @@
         context.stroke();
       }
 
+      particle.currentX = x;
+      particle.currentY = y;
+      particle.currentAlpha = alpha;
+      particle.currentRadius = radius;
       particle.previousX = x;
       particle.previousY = y;
     }
@@ -346,6 +697,11 @@
     }
     particleFrame = window.requestAnimationFrame(runParticleHalo);
     if (time - particleLastDraw < 31) return;
+    if (emblemBusy) {
+      particleLastTime = time;
+      particleLastDraw = time;
+      return;
+    }
     const deltaSeconds = particleLastTime
       ? Math.min(0.04, Math.max(0.001, (time - particleLastTime) / 1000))
       : 0.016;
